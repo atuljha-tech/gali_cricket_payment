@@ -5,7 +5,7 @@ import Image from 'next/image'
 import {
   Search, QrCode, CheckCircle2, Clock,
   Star, Camera, ArrowRight, Shield, Users, IndianRupee,
-  Crown, Wallet, BarChart3, Menu, X, Loader2
+  Crown, Wallet, BarChart3, Menu, X, Loader2, ChevronsRight
 } from 'lucide-react'
 import { MONTH_NAMES } from '@/lib/fineCalculator'
 import PlayerCard from '@/components/PlayerCard'
@@ -22,9 +22,9 @@ interface PlayerRow {
   isCaptain?: boolean
   creditBalance?: number
   dueBalance?: number
-  advanceMonths?: number      // full future months the credit covers
-  creditRemainder?: number    // leftover credit after advance months
-  paidMonthsCount?: number    // total months paid all-time
+  advanceMonths?: number
+  creditRemainder?: number
+  paidMonthsCount?: number
   payment: {
     _id?: string
     status: 'paid' | 'pending' | 'partial'
@@ -100,7 +100,6 @@ export default function HomePage() {
     return () => window.clearInterval(id)
   }, [loading])
 
-  // Refresh when tab comes back into focus
   useEffect(() => {
     const onFocus = () => fetchPlayers()
     window.addEventListener('focus', onFocus)
@@ -109,26 +108,27 @@ export default function HomePage() {
 
   const paid    = players.filter(p => p.payment.status === 'paid').length
   const pending = players.filter(p => p.payment.status !== 'paid').length
+  const paidPct = players.length > 0 ? Math.round((paid / players.length) * 100) : 0
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pitch-bg">
-      <div className="sticky top-0 z-40 h-1 w-full bg-slate-900/90 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#f4f7fc] text-slate-900 pitch-bg">
+      <div className="sticky top-0 z-40 h-1.5 w-full bg-white/70 backdrop-blur-xl">
         <div
-          className="h-full bg-gradient-to-r from-green-500 via-emerald-400 to-yellow-400 transition-all duration-200 ease-out"
+          className="h-full bg-gradient-to-r from-[#ff5e14] via-[#ffc700] to-[#16c653] transition-all duration-200 ease-out rounded-r-full"
           style={{ width: `${loadingProgress}%` }}
         />
       </div>
 
       {/* ── Top Nav ─────────────────────────────────────────────────── */}
-      <header className="bg-slate-900/95 border-b border-slate-700/50 sticky top-0 z-30 backdrop-blur-xl">
+      <header className="bg-white/90 border-b border-slate-200/70 sticky top-0 z-30 backdrop-blur-xl shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl overflow-hidden border border-purple-700/30 shadow-lg shadow-purple-900/30 flex-shrink-0">
-              <Image src="/goc-logo.png" alt="GOC" width={36} height={36} className="w-full h-full object-cover" />
+            <div className="w-10 h-10 rounded-2xl overflow-hidden border-2 border-orange-100 shadow-sm flex-shrink-0">
+              <Image src="/goc-logo.png" alt="GOC" width={40} height={40} className="w-full h-full object-cover" />
             </div>
             <div>
-              <p className="font-black text-sm text-white tracking-tight">G.O.C</p>
-              <p className="text-[10px] text-green-400 font-medium hidden sm:block">
+              <p className="font-black text-base text-slate-900 tracking-tight leading-none">G.O.C</p>
+              <p className="text-[11px] text-[#ff5e14] font-bold hidden sm:block mt-0.5">
                 {MONTH_NAMES[month]} {year} · Gods of Cricket
               </p>
             </div>
@@ -136,20 +136,20 @@ export default function HomePage() {
 
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-2">
-            <Link href="/stats"   className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500/15 border border-blue-500/25 text-blue-400 hover:bg-blue-500/25 rounded-lg text-xs font-semibold transition-all"><BarChart3 size={12} /> Stats</Link>
-            <Link href="/fund"    className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/15 border border-red-500/25 text-red-400 hover:bg-red-500/25 rounded-lg text-xs font-semibold transition-all"><Wallet size={12} /> Spending</Link>
-            <Link href="/fund-income" className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 hover:bg-emerald-500/25 rounded-lg text-xs font-semibold transition-all"><IndianRupee size={12} /> Income</Link>
-            <Link href="/gallery" className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/15 border border-amber-500/25 text-amber-400 hover:bg-amber-500/25 rounded-lg text-xs font-semibold transition-all"><Star size={12} className="fill-amber-400" /> Memories</Link>
-            <Link href="/qr"      className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700/60 border border-slate-600/50 text-slate-300 hover:text-white rounded-lg text-xs font-medium transition-all"><QrCode size={12} /> Pay</Link>
-            <Link href="/login"   className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-500 text-white rounded-lg text-xs font-semibold transition-all shadow-md shadow-green-900/30"><Shield size={12} /> Admin</Link>
+            <Link href="/stats"       className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-50 text-[#0066ff] hover:bg-blue-100 rounded-full text-xs font-bold transition-all"><BarChart3 size={13} /> Stats</Link>
+            <Link href="/fund"        className="flex items-center gap-1.5 px-3.5 py-2 bg-orange-50 text-[#ff5e14] hover:bg-orange-100 rounded-full text-xs font-bold transition-all"><Wallet size={13} /> Spending</Link>
+            <Link href="/fund-income" className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-full text-xs font-bold transition-all"><IndianRupee size={13} /> Income</Link>
+            <Link href="/gallery"     className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-full text-xs font-bold transition-all"><Star size={13} className="fill-amber-400 text-amber-500" /> Memories</Link>
+            <Link href="/qr"          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#eef2f8] text-slate-700 hover:bg-slate-200 rounded-full text-xs font-bold transition-all"><QrCode size={13} /> Pay</Link>
+            <Link href="/login"       className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold transition-all shadow-md"><Shield size={13} /> Admin</Link>
           </div>
 
           {/* Mobile */}
           <div className="flex md:hidden items-center gap-2">
-            <Link href="/qr"    className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-700/60 border border-slate-600/50 text-slate-300 rounded-lg text-xs font-medium"><QrCode size={12} /> Pay</Link>
-            <Link href="/login" className="flex items-center gap-1 px-2.5 py-1.5 bg-green-600 hover:bg-green-500 text-white rounded-lg text-xs font-semibold"><Shield size={12} /> Admin</Link>
+            <Link href="/qr"    className="flex items-center gap-1 px-3 py-1.5 bg-[#eef2f8] text-slate-800 rounded-full text-xs font-bold"><QrCode size={12} /> Pay</Link>
+            <Link href="/login" className="flex items-center gap-1 px-3 py-1.5 bg-slate-900 text-white rounded-full text-xs font-bold"><Shield size={12} /> Admin</Link>
             <button onClick={() => setMenuOpen(o => !o)}
-              className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-700/60 text-slate-300 hover:text-white transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#eef2f8] text-slate-700 hover:text-slate-900 transition-colors"
               aria-label="Toggle menu">
               {menuOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
@@ -157,69 +157,124 @@ export default function HomePage() {
         </div>
 
         {menuOpen && (
-          <div className="md:hidden border-t border-slate-700/50 bg-slate-900/98 px-4 py-3 flex flex-col gap-2">
-            <Link href="/stats"   onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-semibold"><BarChart3 size={16} /> GOC Stats</Link>
-            <Link href="/fund"    onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-semibold"><Wallet size={16} /> Fund Spending</Link>
-            <Link href="/fund-income" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-semibold"><IndianRupee size={16} /> Fund Income</Link>
-            <Link href="/gallery" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm font-semibold"><Star size={16} className="fill-amber-400" /> GOC Memories</Link>
+          <div className="md:hidden border-t border-slate-100 bg-white px-4 py-3 flex flex-col gap-2">
+            <Link href="/stats"       onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-blue-50 text-[#0066ff] text-sm font-bold"><BarChart3 size={16} /> GOC Stats</Link>
+            <Link href="/fund"        onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-orange-50 text-[#ff5e14] text-sm font-bold"><Wallet size={16} /> Fund Spending</Link>
+            <Link href="/fund-income" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-emerald-50 text-emerald-700 text-sm font-bold"><IndianRupee size={16} /> Fund Income</Link>
+            <Link href="/gallery"     onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50 text-amber-700 text-sm font-bold"><Star size={16} className="fill-amber-400 text-amber-500" /> GOC Memories</Link>
           </div>
         )}
       </header>
 
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-5">
         {loading && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-green-500/20 bg-green-500/10 px-4 py-3 text-sm text-green-300">
+          <div className="flex items-center justify-between gap-3 rounded-full border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#ff5e14] shadow-sm">
             <div className="flex items-center gap-2">
               <Loader2 size={15} className="animate-spin" />
-              <span>Loading players and season data</span>
+              <span>Loading squad &amp; season data</span>
             </div>
-            <span className="text-xs font-semibold text-green-200">{loadingProgress}%</span>
+            <span className="text-xs font-black bg-orange-100 text-[#ff5e14] px-2.5 py-0.5 rounded-full">{loadingProgress}%</span>
           </div>
         )}
 
-        {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-green-900 via-green-950 to-slate-900 border border-green-500/25 shadow-[0_0_50px_-20px_rgba(34,197,94,0.6)]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_50%,rgba(34,197,94,0.18),transparent_70%)]" />
-          <div className="absolute -left-10 -top-10 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl animate-pulse-slow" />
-          <div className="relative z-10 px-5 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        {/* Neo-Bubble Sports Cricket Hero */}
+        <div className="relative overflow-hidden rounded-[30px] bg-white border border-slate-200/70 shadow-card p-5 sm:p-7">
+          {/* Playful sports bubbles (matching reference illustration palette) */}
+          <div className="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-[#ffc700]/25 blur-sm pointer-events-none" />
+          <div className="absolute right-24 -bottom-10 w-36 h-36 rounded-full bg-[#63e626]/20 pointer-events-none" />
+          <div className="absolute -left-10 -bottom-12 w-36 h-36 rounded-full bg-[#ff5e14]/15 pointer-events-none" />
+          <div className="absolute top-5 right-1/3 w-3 h-3 rounded-full bg-[#0066ff]/40 pointer-events-none" />
+          <div className="absolute bottom-5 left-1/3 w-2.5 h-2.5 rounded-full bg-[#ff5e14]/50 pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-purple-500/30 shadow-xl shadow-purple-900/40 flex-shrink-0 hidden sm:block">
-                <Image src="/goc-logo.png" alt="GOC" width={56} height={56} className="w-full h-full object-cover" />
+              <div className="w-16 h-16 rounded-3xl overflow-hidden border-2 border-orange-100 shadow-lg flex-shrink-0 hidden sm:block">
+                <Image src="/goc-logo.png" alt="GOC" width={64} height={64} className="w-full h-full object-cover" />
               </div>
               <div>
-                <h1 className="text-xl font-black gradient-text">{MONTH_NAMES[month]} {year}</h1>
-                <p className="text-xs text-slate-400 mt-0.5">Monthly cricket fee — ₹{settings.monthlyFee}/month</p>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  Gods of Cricket · Live
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  {MONTH_NAMES[month]} {year}
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500 font-semibold mt-0.5">
+                  Monthly cricket turf fee — <span className="text-[#ff5e14] font-extrabold">₹{settings.monthlyFee}/month</span>
+                </p>
               </div>
             </div>
-            <Link href="/qr"
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-green-900/30 active:scale-95">
-              <QrCode size={13} /> Pay Now <ArrowRight size={11} />
-            </Link>
+
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+              {/* Mini ring badge */}
+              <div className="flex items-center gap-2.5 bg-[#eff3f9] px-3.5 py-2 rounded-2xl">
+                <div className="relative w-10 h-10">
+                  <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#dbe3ef" strokeWidth="3.5" />
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#16c653" strokeWidth="3.5"
+                      strokeDasharray={`${paidPct * 88 / 100} 88`} strokeLinecap="round" />
+                  </svg>
+                  <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-slate-900">{paidPct}%</span>
+                </div>
+                <div className="pr-1">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase">Paid</p>
+                  <p className="text-sm font-black text-slate-900">{paid}/{players.length}</p>
+                </div>
+              </div>
+
+              {/* Signature Yellow + Ink Black Pill CTA */}
+              <Link href="/qr"
+                className="inline-flex items-center bg-slate-950 rounded-full p-1 pr-3.5 gap-2.5 shadow-lg hover:scale-[1.02] active:scale-95 transition-all group">
+                <span className="bg-[#ffc700] text-slate-950 font-black text-xs sm:text-sm px-4 py-2 rounded-full flex items-center gap-1.5">
+                  <QrCode size={14} /> Pay Now
+                </span>
+                <ChevronsRight size={16} className="text-white group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
           </div>
         </div>
 
-        {/* Stat pills — no fine stat */}
+        {/* Bento Bubble Stat Pills */}
         <div className="grid grid-cols-3 gap-3">
-          {[
-            { label: 'Total Players', val: players.length, icon: Users,        color: 'text-white',    bg: 'bg-slate-800/60 border-slate-700/50' },
-            { label: 'Paid',          val: paid,           icon: CheckCircle2, color: 'text-green-400', bg: 'bg-green-900/20 border-green-800/30' },
-            { label: 'Pending',       val: pending,        icon: Clock,        color: 'text-yellow-400', bg: 'bg-yellow-900/20 border-yellow-800/30' },
-          ].map(({ label, val, icon: Icon, color, bg }) => (
-            <div key={label} className={`border ${bg} rounded-xl p-3.5 flex items-center gap-3`}>
-              <Icon size={18} className={color} />
-              <div>
-                <p className={`text-xl font-black ${color}`}>{val}</p>
-                <p className="text-[11px] text-slate-500 font-medium">{label}</p>
-              </div>
+          <div className="bubble-blue rounded-[24px] p-4 flex items-center gap-3 relative overflow-hidden">
+            <div className="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-white/15" />
+            <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
+              <Users size={18} className="text-white" />
             </div>
-          ))}
+            <div className="relative z-10">
+              <p className="text-2xl font-black text-white leading-none">{players.length}</p>
+              <p className="text-[11px] text-white/85 font-bold mt-1">Total Players</p>
+            </div>
+          </div>
+
+          <div className="bubble-green rounded-[24px] p-4 flex items-center gap-3 relative overflow-hidden">
+            <div className="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-white/25" />
+            <div className="w-10 h-10 rounded-2xl bg-white/35 flex items-center justify-center flex-shrink-0">
+              <CheckCircle2 size={18} className="text-emerald-950" />
+            </div>
+            <div className="relative z-10">
+              <p className="text-2xl font-black text-emerald-950 leading-none">{paid}</p>
+              <p className="text-[11px] text-emerald-950/80 font-bold mt-1">Paid</p>
+            </div>
+          </div>
+
+          <div className="bubble-orange rounded-[24px] p-4 flex items-center gap-3 relative overflow-hidden">
+            <div className="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-white/15" />
+            <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
+              <Clock size={18} className="text-white" />
+            </div>
+            <div className="relative z-10">
+              <p className="text-2xl font-black text-white leading-none">{pending}</p>
+              <p className="text-[11px] text-white/85 font-bold mt-1">Pending</p>
+            </div>
+          </div>
         </div>
 
         {/* Search */}
         <div className="relative">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
-            className="w-full bg-slate-800/60 border border-slate-700/50 text-slate-100 placeholder-slate-500 rounded-xl px-4 py-3 pl-10 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all text-sm"
+            className="w-full bg-white border border-slate-200/80 text-slate-900 placeholder-slate-400 rounded-full px-5 py-3.5 pl-11 shadow-sm focus:outline-none focus:border-[#ff5e14] focus:ring-4 focus:ring-orange-500/15 transition-all text-sm font-semibold"
             placeholder="Search player name..."
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -229,50 +284,50 @@ export default function HomePage() {
         {/* Players Table */}
         <div className="card overflow-hidden">
           {loadError && !loading && (
-            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-red-500/20 bg-red-500/10">
-              <p className="text-sm font-semibold text-red-300">{loadError}</p>
-              <button onClick={fetchPlayers} className="px-3 py-2 rounded-lg text-xs font-semibold bg-red-500/15 text-red-200 border border-red-500/20 hover:bg-red-500/20">Retry</button>
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-red-100 bg-red-50">
+              <p className="text-sm font-bold text-red-600">{loadError}</p>
+              <button onClick={fetchPlayers} className="px-4 py-2 rounded-full text-xs font-bold bg-red-600 text-white hover:bg-red-500">Retry</button>
             </div>
           )}
 
-          <div className="flex items-center gap-2 px-5 py-3 border-b border-slate-700/40 bg-slate-800/40">
-            <Shield size={13} className="text-green-400 flex-shrink-0" />
-            <p className="text-xs text-slate-400">
+          <div className="flex items-center gap-2 px-5 py-3 border-b border-slate-100 bg-[#f8fafd]">
+            <Shield size={13} className="text-[#16c653] flex-shrink-0" />
+            <p className="text-xs text-slate-500 font-semibold">
               Public read-only view ·&nbsp;
-              <Link href="/login" className="text-green-400 hover:text-green-300 underline underline-offset-2">Admin login</Link>
+              <Link href="/login" className="text-[#ff5e14] hover:underline font-bold underline-offset-2">Admin login</Link>
               &nbsp;to manage payments
             </p>
           </div>
 
-          {/* Desktop header — 6 columns: Player, Status, Credit/Advance, Last Paid Month, Last Payment Date, Marked By */}
-          <div className="hidden md:grid md:grid-cols-[2fr_110px_160px_150px_140px_130px] gap-3 px-5 py-3 border-b border-slate-700/40 bg-slate-900/40">
+          {/* Desktop header */}
+          <div className="hidden md:grid md:grid-cols-[2fr_110px_160px_150px_140px_130px] gap-3 px-5 py-3 border-b border-slate-100 bg-[#f8fafd]">
             {['Player', 'Status', 'Advance / Credit', 'Last Paid Month', 'Last Payment Date', 'Marked By'].map(h => (
-              <span key={h} className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">{h}</span>
+              <span key={h} className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">{h}</span>
             ))}
           </div>
 
           {loading ? (
-            <div className="divide-y divide-slate-700/30">
+            <div className="divide-y divide-slate-100">
               {[...Array(8)].map((_, i) => (
-                <div key={i} className="px-5 py-4 flex items-center gap-3 animate-pulse">
-                  <div className="w-8 h-8 bg-slate-700 rounded-xl flex-shrink-0" />
+                <div key={i} className="px-5 py-4 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-2xl skeleton flex-shrink-0" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3.5 bg-slate-700 rounded w-1/3" />
-                    <div className="h-2.5 bg-slate-700/60 rounded w-1/4" />
+                    <div className="h-3.5 rounded-full skeleton w-1/3" />
+                    <div className="h-2.5 rounded-full skeleton w-1/4" />
                   </div>
-                  <div className="h-6 bg-slate-700 rounded-full w-16" />
+                  <div className="h-7 rounded-full skeleton w-20" />
                 </div>
               ))}
             </div>
           ) : players.length === 0 ? (
             <div className="py-16 text-center">
-              <Users size={32} className="text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-400 font-medium">No players found</p>
+              <Users size={32} className="text-slate-300 mx-auto mb-3" />
+              <p className="text-slate-500 font-bold">No players found</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-700/30">
+            <div className="divide-y divide-slate-100">
               {players.map((player, idx) => {
-                const isPaid   = player.payment.status === 'paid'
+                const isPaid    = player.payment.status === 'paid'
                 const isPartial = player.payment.status === 'partial'
 
                 const markedBy = (() => {
@@ -283,51 +338,50 @@ export default function HomePage() {
                 })()
 
                 const avatarBg = isPaid
-                  ? 'from-green-600 to-green-800'
+                  ? 'from-[#22c55e] to-[#16a34a]'
                   : isPartial
-                  ? 'from-blue-600 to-blue-800'
-                  : 'from-yellow-600 to-amber-800'
+                  ? 'from-[#1b7cff] to-[#0055ff]'
+                  : 'from-[#ff7024] to-[#ff4f00]'
 
                 return (
                   <div key={player._id}
                     onClick={() => setCardPlayer(player)}
-                    className={`group cursor-pointer transition-colors duration-150 ${isPaid ? 'hover:bg-green-900/10' : 'hover:bg-slate-700/20'}`}>
+                    className={`group cursor-pointer transition-colors duration-150 ${isPaid ? 'hover:bg-emerald-50/50' : 'hover:bg-orange-50/40'}`}>
 
                     {/* Mobile */}
                     <div className="md:hidden px-4 py-3.5 space-y-2">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white bg-gradient-to-br ${avatarBg} flex-shrink-0`}>
+                        <div className="flex items-center gap-3">
+                          <div className={`w-9 h-9 rounded-2xl flex items-center justify-center text-xs font-black text-white bg-gradient-to-br ${avatarBg} shadow-sm flex-shrink-0`}>
                             {player.name.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-white flex items-center gap-1">
+                            <p className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
                               {player.name}
-                              {player.isCaptain && <Crown size={11} className="text-yellow-400 fill-yellow-400" />}
+                              {player.isCaptain && <Crown size={12} className="text-amber-500 fill-amber-400" />}
                             </p>
-                            <p className="text-[10px] text-slate-500">#{idx + 1}</p>
+                            <p className="text-[11px] text-slate-400 font-semibold">#{idx + 1}</p>
                           </div>
                         </div>
                         {isPaid
-                          ? <span className="badge-paid"><CheckCircle2 size={10} />Paid</span>
+                          ? <span className="badge-paid"><CheckCircle2 size={11} />Paid</span>
                           : isPartial
-                          ? <span className="badge-pending"><IndianRupee size={10} />Partial</span>
-                          : <span className="badge-pending"><Clock size={10} />Pending</span>}
+                          ? <span className="badge-pending"><IndianRupee size={11} />Partial</span>
+                          : <span className="badge-pending"><Clock size={11} />Pending</span>}
                       </div>
-                      <div className="flex items-center justify-between text-xs text-slate-500">
+                      <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
                         <span>{getLastPaidMonth(player.payment.paidAt)}</span>
-                        {markedBy !== '—' && <span className="text-green-400/70">by {markedBy}</span>}
+                        {markedBy !== '—' && <span className="text-emerald-600 font-bold">by {markedBy}</span>}
                       </div>
-                      {/* Credit / advance info */}
                       {((player.advanceMonths ?? 0) > 0 || (player.creditRemainder ?? 0) > 0) && (
                         <div className="flex items-center gap-2 flex-wrap text-[11px]">
                           {(player.advanceMonths ?? 0) > 0 && (
-                            <span className="text-blue-400 font-semibold bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded-full">
+                            <span className="text-[#0066ff] font-bold bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
                               {player.advanceMonths} mo advance
                             </span>
                           )}
                           {(player.creditRemainder ?? 0) > 0 && (
-                            <span className="text-blue-300 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded-full">
+                            <span className="text-[#0066ff] font-bold bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
                               +₹{player.creditRemainder} credit
                             </span>
                           )}
@@ -338,15 +392,15 @@ export default function HomePage() {
                     {/* Desktop */}
                     <div className="hidden md:grid md:grid-cols-[2fr_110px_160px_150px_140px_130px] gap-3 px-5 py-3.5 items-center">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white bg-gradient-to-br ${avatarBg} flex-shrink-0`}>
+                        <div className={`w-9 h-9 rounded-2xl flex items-center justify-center text-xs font-black text-white bg-gradient-to-br ${avatarBg} shadow-sm flex-shrink-0`}>
                           {player.name.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-white truncate flex items-center gap-1">
+                          <p className="text-sm font-extrabold text-slate-900 truncate flex items-center gap-1.5 group-hover:text-[#ff5e14] transition-colors">
                             {player.name}
-                            {player.isCaptain && <Crown size={11} className="text-yellow-400 fill-yellow-400 flex-shrink-0" />}
+                            {player.isCaptain && <Crown size={12} className="text-amber-500 fill-amber-400 flex-shrink-0" />}
                           </p>
-                          <p className="text-[10px] text-slate-600">#{idx + 1}</p>
+                          <p className="text-[11px] text-slate-400 font-semibold">#{idx + 1}</p>
                         </div>
                       </div>
 
@@ -358,29 +412,25 @@ export default function HomePage() {
                           : <span className="badge-pending"><Clock size={10} />Pending</span>}
                       </div>
 
-                      {/* Advance / Credit column */}
                       <div className="text-xs space-y-0.5">
                         {(player.advanceMonths ?? 0) > 0 && (
-                          <p className="text-blue-400 font-semibold">{player.advanceMonths} mo advance</p>
+                          <p className="text-[#0066ff] font-bold">{player.advanceMonths} mo advance</p>
                         )}
                         {(player.creditRemainder ?? 0) > 0 && (
-                          <p className="text-blue-300">+₹{player.creditRemainder} credit</p>
+                          <p className="text-blue-500 font-semibold">+₹{player.creditRemainder} credit</p>
                         )}
                         {!(player.advanceMonths ?? 0) && !(player.creditRemainder ?? 0) && (
-                          <p className="text-slate-600">—</p>
+                          <p className="text-slate-300">—</p>
                         )}
                       </div>
 
-                      {/* Last Paid Month */}
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs font-semibold text-slate-700">
                         {isPaid ? getLastPaidMonth(player.payment.paidAt) : '—'}
                       </p>
 
-                      {/* Last Payment Date */}
-                      <p className="text-xs text-slate-400">{formatDate(player.payment.paidAt)}</p>
+                      <p className="text-xs font-medium text-slate-500">{formatDate(player.payment.paidAt)}</p>
 
-                      {/* Marked By */}
-                      <p className={`text-xs truncate ${markedBy !== '—' ? 'text-green-400/80' : 'text-slate-600'}`}>
+                      <p className={`text-xs font-bold truncate ${markedBy !== '—' ? 'text-emerald-600' : 'text-slate-300'}`}>
                         {markedBy}
                       </p>
                     </div>
@@ -391,44 +441,49 @@ export default function HomePage() {
           )}
 
           {!loading && players.length > 0 && (
-            <div className="px-5 py-3 border-t border-slate-700/40 bg-slate-900/30 flex items-center justify-between">
-              <p className="text-xs text-slate-500">{players.length} players · {paid} paid · {pending} pending</p>
-              <p className="text-xs text-slate-600">₹{settings.monthlyFee}/month</p>
+            <div className="px-5 py-3 border-t border-slate-100 bg-[#f8fafd] flex items-center justify-between">
+              <p className="text-xs font-semibold text-slate-500">{players.length} players · {paid} paid · {pending} pending</p>
+              <p className="text-xs font-bold text-slate-500">₹{settings.monthlyFee}/month</p>
             </div>
           )}
         </div>
 
-        {/* Gallery teaser */}
-        <Link href="/gallery"
-          className="flex items-center justify-between w-full p-4 bg-gradient-to-r from-amber-900/20 to-slate-900/40 border border-amber-800/25 rounded-xl hover:border-amber-700/40 transition-all group">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-amber-500/15 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Camera size={17} className="text-amber-400" />
+        {/* Bottom Bento Teaser Bubbles */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Link href="/gallery"
+            className="flex items-center justify-between w-full p-5 bubble-yellow rounded-[26px] hover:scale-[1.01] transition-all group">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 bg-slate-950 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <Camera size={18} className="text-[#ffc700]" />
+              </div>
+              <div>
+                <p className="text-base font-black text-slate-950">GOC Memories</p>
+                <p className="text-xs text-slate-900/75 font-semibold">Browse the cricket photo gallery</p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-semibold text-white">GOC Memories</p>
-              <p className="text-xs text-slate-500">Browse the cricket photo gallery</p>
+            <div className="w-9 h-9 rounded-full bg-slate-950 flex items-center justify-center text-white group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight size={15} />
             </div>
-          </div>
-          <ArrowRight size={16} className="text-slate-600 group-hover:text-amber-400 transition-colors" />
-        </Link>
+          </Link>
 
-        {/* Fund teaser */}
-        <Link href="/fund"
-          className="flex items-center justify-between w-full p-4 bg-gradient-to-r from-red-900/20 to-slate-900/40 border border-red-800/25 rounded-xl hover:border-red-700/40 transition-all group">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-red-500/15 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Wallet size={17} className="text-red-400" />
+          <Link href="/fund"
+            className="flex items-center justify-between w-full p-5 card card-hover rounded-[26px] group">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 bg-orange-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+                <Wallet size={18} className="text-[#ff5e14]" />
+              </div>
+              <div>
+                <p className="text-base font-black text-slate-900">Fund Spending</p>
+                <p className="text-xs text-slate-500 font-semibold">See how the collected fund is being used</p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-semibold text-white">Fund Spending</p>
-              <p className="text-xs text-slate-500">See how the collected fund is being used</p>
+            <div className="w-9 h-9 rounded-full bg-slate-950 flex items-center justify-center text-[#ff5e14] group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight size={15} />
             </div>
-          </div>
-          <ArrowRight size={16} className="text-slate-600 group-hover:text-red-400 transition-colors" />
-        </Link>
+          </Link>
+        </div>
 
-        <p className="text-center text-xs text-slate-700 pb-2">GOC · Gali Online Cricket · {year} · Read-only public view</p>
+        <p className="text-center text-xs font-semibold text-slate-400 pb-2">GOC · Gali Online Cricket · {year} · Read-only public view</p>
       </div>
 
       {cardPlayer && (

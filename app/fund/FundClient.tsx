@@ -9,7 +9,6 @@ import {
   Calendar, User
 } from 'lucide-react'
 
-// ── Types ────────────────────────────────────────────────────────────────────
 type Category = 'equipment' | 'ground' | 'food' | 'travel' | 'award' | 'other'
 
 interface Transaction {
@@ -30,19 +29,17 @@ interface FormState {
   category: Category
 }
 
-// ── Category meta ────────────────────────────────────────────────────────────
 const CATEGORIES: Record<Category, { label: string; icon: React.ReactNode; color: string; bg: string }> = {
-  equipment: { label: 'Equipment',  icon: <Package   size={14} />, color: 'text-blue-400',   bg: 'bg-blue-500/15 border-blue-500/25' },
-  ground:    { label: 'Ground',     icon: <MapPin    size={14} />, color: 'text-green-400',  bg: 'bg-green-500/15 border-green-500/25' },
-  food:      { label: 'Food',       icon: <Utensils  size={14} />, color: 'text-orange-400', bg: 'bg-orange-500/15 border-orange-500/25' },
-  travel:    { label: 'Travel',     icon: <ArrowLeft size={14} />, color: 'text-purple-400', bg: 'bg-purple-500/15 border-purple-500/25' },
-  award:     { label: 'Award',      icon: <Trophy    size={14} />, color: 'text-yellow-400', bg: 'bg-yellow-500/15 border-yellow-500/25' },
-  other:     { label: 'Other',      icon: <MoreHorizontal size={14} />, color: 'text-slate-400', bg: 'bg-slate-500/15 border-slate-500/25' },
+  equipment: { label: 'Equipment', icon: <Package size={14} />,        color: 'text-[#0066ff]',   bg: 'bg-blue-50 border-blue-200' },
+  ground:    { label: 'Ground',    icon: <MapPin size={14} />,         color: 'text-emerald-600', bg: 'bg-emerald-50 border-emerald-200' },
+  food:      { label: 'Food',      icon: <Utensils size={14} />,       color: 'text-[#ff5e14]',   bg: 'bg-orange-50 border-orange-200' },
+  travel:    { label: 'Travel',    icon: <ArrowLeft size={14} />,      color: 'text-violet-600',  bg: 'bg-violet-50 border-violet-200' },
+  award:     { label: 'Award',     icon: <Trophy size={14} />,         color: 'text-amber-600',   bg: 'bg-amber-50 border-amber-200' },
+  other:     { label: 'Other',     icon: <MoreHorizontal size={14} />, color: 'text-slate-600',   bg: 'bg-slate-100 border-slate-200' },
 }
 
 const BLANK: FormState = { amount: '', reason: '', details: '', date: new Date().toISOString().split('T')[0], category: 'other' }
 
-// ── Add / Edit Modal ─────────────────────────────────────────────────────────
 function TransactionModal({
   initial, onClose, onSaved,
 }: {
@@ -87,62 +84,57 @@ function TransactionModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-      <div className="w-full max-w-lg bg-slate-800 border border-slate-700/60 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]"
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md" onClick={onClose}>
+      <div className="w-full max-w-lg bg-white border border-slate-200/80 rounded-[28px] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
         onClick={e => e.stopPropagation()}>
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50 flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-red-500/15 border border-red-500/25 rounded-lg flex items-center justify-center">
-              <TrendingDown size={14} className="text-red-400" />
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 bg-orange-100 rounded-xl flex items-center justify-center">
+              <TrendingDown size={15} className="text-[#ff5e14]" />
             </div>
-            <h2 className="font-bold text-white text-sm">{initial ? 'Edit Expense' : 'Log Expense'}</h2>
+            <h2 className="font-black text-slate-900 text-sm">{initial ? 'Edit Expense' : 'Log Expense'}</h2>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-700/60 transition-all">
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full bg-[#eef2f8] text-slate-500 hover:text-slate-900 transition-all">
             <X size={16} />
           </button>
         </div>
 
-        {/* Body */}
         <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">
-          {/* Amount + Date row */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Amount (₹) *</label>
+              <label className="label">Amount (₹) *</label>
               <div className="relative">
-                <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                <IndianRupee size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input type="number" min="1" placeholder="0"
-                  className="bg-slate-900/80 border border-slate-600/60 text-slate-100 placeholder-slate-500 rounded-xl pl-8 pr-4 py-2.5 w-full focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all text-sm"
+                  className="input-field pl-9 py-2.5 text-sm"
                   value={form.amount} onChange={e => set('amount', e.target.value)} />
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Date *</label>
+              <label className="label">Date *</label>
               <input type="date"
-                className="bg-slate-900/80 border border-slate-600/60 text-slate-100 rounded-xl px-4 py-2.5 w-full focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all text-sm"
+                className="input-field py-2.5 text-sm"
                 value={form.date} onChange={e => set('date', e.target.value)} />
             </div>
           </div>
 
-          {/* Reason */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Title / Reason *</label>
+            <label className="label">Title / Reason *</label>
             <input type="text" placeholder="e.g. Cricket bat purchase" maxLength={100}
-              className="bg-slate-900/80 border border-slate-600/60 text-slate-100 placeholder-slate-500 rounded-xl px-4 py-2.5 w-full focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all text-sm"
+              className="input-field py-2.5 text-sm"
               value={form.reason} onChange={e => set('reason', e.target.value)} />
           </div>
 
-          {/* Category */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Category</label>
+            <label className="label">Category</label>
             <div className="grid grid-cols-3 gap-2">
               {(Object.keys(CATEGORIES) as Category[]).map(cat => (
                 <button key={cat} type="button"
                   onClick={() => set('category', cat)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-bold transition-all ${
                     form.category === cat
-                      ? `${CATEGORIES[cat].bg} ${CATEGORIES[cat].color} ring-1 ring-current/30`
-                      : 'bg-slate-900/60 border-slate-700/40 text-slate-500 hover:border-slate-500/60 hover:text-slate-300'
+                      ? `${CATEGORIES[cat].bg} ${CATEGORIES[cat].color} ring-2 ring-current/25`
+                      : 'bg-[#f1f5f9] border-slate-200 text-slate-500 hover:text-slate-800'
                   }`}>
                   {CATEGORIES[cat].icon}
                   {CATEGORIES[cat].label}
@@ -151,27 +143,25 @@ function TransactionModal({
             </div>
           </div>
 
-          {/* Details */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Details <span className="normal-case font-normal">(optional, 3–4 lines)</span></label>
+            <label className="label">Details <span className="normal-case font-normal">(optional, 3–4 lines)</span></label>
             <textarea rows={3} placeholder="Describe what was purchased / why money was spent..." maxLength={500}
-              className="bg-slate-900/80 border border-slate-600/60 text-slate-100 placeholder-slate-500 rounded-xl px-4 py-2.5 w-full focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all text-sm resize-none"
+              className="input-field py-2.5 text-sm resize-none"
               value={form.details} onChange={e => set('details', e.target.value)} />
-            <p className="text-[10px] text-slate-600 text-right">{form.details.length}/500</p>
+            <p className="text-[10px] text-slate-400 text-right font-semibold">{form.details.length}/500</p>
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-2xl px-3 py-2">
               <AlertTriangle size={13} /> {error}
             </div>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex gap-3 px-6 pb-5 pt-3 border-t border-slate-700/40 flex-shrink-0">
-          <button onClick={onClose} className="flex-1 py-2.5 border border-slate-600/50 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-xl text-sm font-medium transition-all">Cancel</button>
+        <div className="flex gap-3 px-6 pb-5 pt-3 border-t border-slate-100 flex-shrink-0">
+          <button onClick={onClose} className="btn-ghost flex-1 text-sm">Cancel</button>
           <button onClick={submit} disabled={loading}
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white rounded-xl text-sm font-semibold transition-all shadow-lg shadow-red-900/30">
+            className="btn-primary flex-1 flex items-center justify-center gap-2 text-sm disabled:opacity-50">
             {loading ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
             {initial ? 'Save Changes' : 'Log Expense'}
           </button>
@@ -181,21 +171,20 @@ function TransactionModal({
   )
 }
 
-// ── Public header (non-admin view) ───────────────────────────────────────────
 function PublicFundHeader() {
   return (
-    <header className="bg-slate-900/95 border-b border-slate-700/50 backdrop-blur-xl sticky top-0 z-20">
+    <header className="bg-white/90 border-b border-slate-200/70 backdrop-blur-xl sticky top-0 z-20 shadow-sm">
       <div className="max-w-5xl mx-auto px-4 py-3.5 flex items-center gap-3">
-        <Link href="/" className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors">
+        <Link href="/" className="w-9 h-9 flex items-center justify-center rounded-full bg-[#eef2f8] text-slate-700 hover:text-slate-900 transition-colors">
           <ArrowLeft size={16} />
         </Link>
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-gradient-to-br from-red-500 to-orange-600 rounded-lg flex items-center justify-center">
-            <Wallet size={15} className="text-white" />
+          <div className="w-9 h-9 bg-gradient-to-br from-[#ff7024] to-[#ff4d00] rounded-2xl flex items-center justify-center shadow-sm">
+            <Wallet size={16} className="text-white" />
           </div>
           <div>
-            <p className="text-sm font-bold text-white">Fund Spending</p>
-            <p className="text-[10px] text-slate-500">Gali Online Cricket · Expenses</p>
+            <p className="text-sm font-black text-slate-900">Fund Spending</p>
+            <p className="text-[11px] text-slate-500 font-semibold">Gali Online Cricket · Expenses</p>
           </div>
         </div>
       </div>
@@ -203,7 +192,6 @@ function PublicFundHeader() {
   )
 }
 
-// ── Transaction Card ─────────────────────────────────────────────────────────
 function TxnCard({
   txn, isAdmin, onEdit, onDelete,
 }: {
@@ -224,53 +212,51 @@ function TxnCard({
   }
 
   return (
-    <div className="bg-slate-800/50 border border-slate-700/40 rounded-2xl p-4 md:p-5 hover:border-slate-600/50 transition-all">
+    <div className="card card-hover p-4 md:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 flex-1 min-w-0">
-          {/* Category icon */}
-          <div className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ${cat.bg} ${cat.color}`}>
+          <div className={`w-10 h-10 rounded-2xl border flex items-center justify-center flex-shrink-0 ${cat.bg} ${cat.color}`}>
             {cat.icon}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-0.5">
-              <p className="text-sm font-bold text-white">{txn.reason}</p>
-              <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${cat.bg} ${cat.color}`}>
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <p className="text-sm font-extrabold text-slate-900">{txn.reason}</p>
+              <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${cat.bg} ${cat.color}`}>
                 {cat.icon} {cat.label}
               </span>
             </div>
-            <div className="flex items-center gap-3 text-[11px] text-slate-500 mb-2">
+            <div className="flex items-center gap-3 text-[11px] text-slate-500 font-semibold mb-2">
               <span className="flex items-center gap-1"><Calendar size={11} />{new Date(txn.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
               <span className="flex items-center gap-1"><User size={11} />{txn.adminName}</span>
             </div>
             {txn.details && (
-              <p className="text-xs text-slate-400 leading-relaxed">{txn.details}</p>
+              <p className="text-xs text-slate-600 font-medium leading-relaxed">{txn.details}</p>
             )}
           </div>
         </div>
-        {/* Amount + actions */}
         <div className="flex flex-col items-end gap-2 flex-shrink-0">
-          <p className="text-lg font-black text-red-400">−₹{txn.amount.toLocaleString('en-IN')}</p>
+          <p className="text-lg font-black text-[#ff5e14]">−₹{txn.amount.toLocaleString('en-IN')}</p>
           {isAdmin && (
             <div className="flex items-center gap-1.5">
               {confirming ? (
                 <>
                   <button onClick={() => setConfirming(false)}
-                    className="text-[11px] px-2.5 py-1 rounded-lg border border-slate-600/50 text-slate-400 hover:text-white transition-all">
+                    className="text-[11px] px-2.5 py-1 rounded-full bg-[#eef2f8] text-slate-600 hover:text-slate-900 font-bold transition-all">
                     Cancel
                   </button>
                   <button onClick={handleDelete} disabled={deleting}
-                    className="text-[11px] px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white flex items-center gap-1 transition-all disabled:opacity-50">
+                    className="text-[11px] px-3 py-1 rounded-full bg-red-600 hover:bg-red-500 text-white font-bold flex items-center gap-1 transition-all disabled:opacity-50">
                     {deleting ? <Loader2 size={11} className="animate-spin" /> : <Trash2 size={11} />} Delete
                   </button>
                 </>
               ) : (
                 <>
                   <button onClick={() => onEdit(txn)}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-700/60 hover:bg-slate-600 text-slate-400 hover:text-white transition-all">
+                    className="w-8 h-8 flex items-center justify-center rounded-full bg-[#eef2f8] hover:bg-blue-100 text-slate-500 hover:text-[#0066ff] transition-all">
                     <Pencil size={12} />
                   </button>
                   <button onClick={() => setConfirming(true)}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-700/60 hover:bg-red-900/40 text-slate-400 hover:text-red-400 transition-all">
+                    className="w-8 h-8 flex items-center justify-center rounded-full bg-[#eef2f8] hover:bg-red-100 text-slate-500 hover:text-red-600 transition-all">
                     <Trash2 size={12} />
                   </button>
                 </>
@@ -283,7 +269,6 @@ function TxnCard({
   )
 }
 
-// ── Main export ──────────────────────────────────────────────────────────────
 export default function FundClient() {
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [loading,      setLoading]      = useState(true)
@@ -331,7 +316,6 @@ export default function FundClient() {
 
   const filtered = activeFilter === 'all' ? transactions : transactions.filter(t => t.category === activeFilter)
 
-  // Category breakdown for stats
   const breakdown = (Object.keys(CATEGORIES) as Category[]).map(cat => ({
     cat,
     total: transactions.filter(t => t.category === cat).reduce((s, t) => s + t.amount, 0),
@@ -339,37 +323,34 @@ export default function FundClient() {
 
   const Content = (
     <div className="min-h-screen">
-      {/* Hero */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-red-950/80 via-slate-900 to-slate-950" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(239,68,68,0.08),transparent_70%)]" />
-        <div className="absolute inset-0 pitch-bg opacity-20" />
-        <div className="relative z-10 px-4 md:px-8 py-12 md:py-16 max-w-5xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      {/* Neo-Bubble Orange Hero */}
+      <div className="max-w-5xl mx-auto px-4 md:px-8 pt-6 pb-8">
+        <div className="relative overflow-hidden rounded-[32px] bubble-orange p-7 md:p-10">
+          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/15" />
+          <div className="absolute right-24 -bottom-16 w-40 h-40 rounded-full bg-[#ffc700]/30" />
+          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-400 bg-red-500/15 border border-red-500/25 px-3 py-1 rounded-full">
-                  <TrendingDown size={11} /> Fund Expenses
-                </span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#ff5e14] bg-white px-3.5 py-1 rounded-full mb-3 shadow-sm">
+                <TrendingDown size={12} /> Fund Expenses
+              </span>
               <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">
-                GOC <span className="text-red-400">Spending</span>
+                GOC Spending
               </h1>
-              <p className="text-slate-400 mt-2 text-base max-w-md">
+              <p className="text-white/90 mt-2 text-sm sm:text-base font-semibold max-w-md">
                 Transparent record of how the collected fund is being used.
               </p>
-              <div className="flex items-center gap-4 mt-4">
-                <div className="flex items-center gap-2 px-4 py-2.5 bg-red-500/10 border border-red-500/20 rounded-xl">
-                  <TrendingDown size={16} className="text-red-400" />
+              <div className="flex items-center gap-3 mt-5 flex-wrap">
+                <div className="flex items-center gap-2.5 px-4 py-2.5 bg-white/20 backdrop-blur-sm border border-white/25 rounded-2xl">
+                  <TrendingDown size={16} className="text-white" />
                   <div>
-                    <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Total Spent</p>
-                    <p className="text-xl font-black text-red-400">₹{totalSpent.toLocaleString('en-IN')}</p>
+                    <p className="text-[10px] text-white/80 font-bold uppercase tracking-wider">Total Spent</p>
+                    <p className="text-xl font-black text-white">₹{totalSpent.toLocaleString('en-IN')}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-800/60 border border-slate-700/40 rounded-xl">
-                  <ShoppingBag size={16} className="text-slate-400" />
+                <div className="flex items-center gap-2.5 px-4 py-2.5 bg-white/20 backdrop-blur-sm border border-white/25 rounded-2xl">
+                  <ShoppingBag size={16} className="text-white" />
                   <div>
-                    <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Transactions</p>
+                    <p className="text-[10px] text-white/80 font-bold uppercase tracking-wider">Transactions</p>
                     <p className="text-xl font-black text-white">{transactions.length}</p>
                   </div>
                 </div>
@@ -377,7 +358,7 @@ export default function FundClient() {
             </div>
             {isAdmin && (
               <button onClick={() => { setEditTxn(undefined); setShowModal(true) }}
-                className="flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold rounded-xl shadow-xl shadow-red-900/30 transition-all duration-200 active:scale-95 text-sm self-start md:self-auto">
+                className="flex items-center gap-2.5 px-6 py-3.5 bg-slate-950 hover:bg-slate-900 text-[#ffc700] font-black rounded-full shadow-xl transition-all duration-200 active:scale-95 text-sm self-start md:self-auto">
                 <Plus size={18} /> Log Expense
               </button>
             )}
@@ -386,39 +367,37 @@ export default function FundClient() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 md:px-8 pb-12">
-        {/* Category breakdown */}
         {breakdown.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8 -mt-4 relative z-10">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
             {breakdown.map(({ cat, total }) => {
               const meta = CATEGORIES[cat]
               return (
-                <div key={cat} className={`flex items-center gap-3 p-3.5 rounded-xl border ${meta.bg} cursor-pointer transition-all hover:scale-[1.02]`}
+                <div key={cat} className={`flex items-center gap-3 p-4 rounded-2xl border bg-white shadow-sm cursor-pointer transition-all hover:scale-[1.02] ${activeFilter === cat ? 'ring-2 ring-[#ff5e14]' : 'border-slate-200/80'}`}
                   onClick={() => setActiveFilter(activeFilter === cat ? 'all' : cat)}>
-                  <div className={`${meta.color}`}>{meta.icon}</div>
+                  <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${meta.bg} ${meta.color}`}>{meta.icon}</div>
                   <div className="min-w-0">
-                    <p className={`text-xs font-semibold ${meta.color}`}>{meta.label}</p>
-                    <p className="text-sm font-black text-white">₹{total.toLocaleString('en-IN')}</p>
+                    <p className={`text-xs font-extrabold ${meta.color}`}>{meta.label}</p>
+                    <p className="text-sm font-black text-slate-900">₹{total.toLocaleString('en-IN')}</p>
                   </div>
-                  {activeFilter === cat && <Check size={12} className={`ml-auto ${meta.color}`} />}
+                  {activeFilter === cat && <Check size={13} className={`ml-auto ${meta.color}`} />}
                 </div>
               )
             })}
           </div>
         )}
 
-        {/* Filter pills */}
         {transactions.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap mb-5">
             <button onClick={() => setActiveFilter('all')}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${activeFilter === 'all' ? 'bg-slate-200 text-slate-900 border-slate-200' : 'border-slate-700/50 text-slate-400 hover:border-slate-500 hover:text-slate-300'}`}>
+              className={`px-4 py-2 rounded-full text-xs font-bold border transition-all ${activeFilter === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'}`}>
               All ({transactions.length})
             </button>
             {(Object.keys(CATEGORIES) as Category[]).filter(cat => transactions.some(t => t.category === cat)).map(cat => (
               <button key={cat} onClick={() => setActiveFilter(activeFilter === cat ? 'all' : cat)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold border transition-all ${
                   activeFilter === cat
-                    ? `${CATEGORIES[cat].bg} ${CATEGORIES[cat].color}`
-                    : 'border-slate-700/50 text-slate-400 hover:border-slate-500 hover:text-slate-300'
+                    ? `${CATEGORIES[cat].bg} ${CATEGORIES[cat].color} ring-2 ring-current/20`
+                    : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
                 }`}>
                 {CATEGORIES[cat].icon} {CATEGORIES[cat].label}
               </button>
@@ -426,29 +405,28 @@ export default function FundClient() {
           </div>
         )}
 
-        {/* Transaction list */}
         {loading && transactions.length === 0 ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="bg-slate-800/50 border border-slate-700/40 rounded-2xl p-5 animate-pulse h-24" />
+              <div key={i} className="card p-5 h-24 skeleton" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-28 text-center">
-            <div className="w-20 h-20 bg-slate-800/60 border-2 border-dashed border-slate-700 rounded-3xl flex items-center justify-center mb-5">
-              <Wallet size={32} className="text-slate-600" />
+          <div className="card flex flex-col items-center justify-center py-24 text-center">
+            <div className="w-20 h-20 bg-orange-50 border-2 border-dashed border-orange-200 rounded-3xl flex items-center justify-center mb-5">
+              <Wallet size={32} className="text-[#ff5e14]" />
             </div>
-            <h3 className="text-lg font-bold text-white mb-1">
+            <h3 className="text-lg font-black text-slate-900 mb-1">
               {activeFilter === 'all' ? 'No expenses logged yet' : `No ${CATEGORIES[activeFilter].label} expenses`}
             </h3>
-            <p className="text-slate-500 text-sm max-w-xs">
+            <p className="text-slate-500 text-sm font-medium max-w-xs">
               {isAdmin && activeFilter === 'all'
                 ? 'Start logging fund expenses so everyone can see how the money is being used.'
                 : 'Try selecting a different category filter.'}
             </p>
             {isAdmin && activeFilter === 'all' && (
               <button onClick={() => { setEditTxn(undefined); setShowModal(true) }}
-                className="mt-6 flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl transition-all active:scale-95 text-sm">
+                className="mt-6 btn-primary flex items-center gap-2 text-sm">
                 <Plus size={16} /> Log First Expense
               </button>
             )}
@@ -461,12 +439,11 @@ export default function FundClient() {
                 onDelete={deleteTransaction}
               />
             ))}
-            {/* Load more */}
             {page < totalPages && (
               <div className="flex justify-center pt-2">
                 <button onClick={() => { const next = page + 1; setPage(next); fetchData(next) }}
                   disabled={loading}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/50 text-slate-300 hover:text-white rounded-xl text-sm font-medium transition-all disabled:opacity-50">
+                  className="btn-ghost flex items-center gap-2 text-sm disabled:opacity-50">
                   {loading ? <Loader2 size={15} className="animate-spin" /> : null}
                   Load more
                 </button>
@@ -476,7 +453,7 @@ export default function FundClient() {
         )}
 
         {!loading && transactions.length > 0 && (
-          <p className="text-center text-xs text-slate-600 mt-6">
+          <p className="text-center text-xs font-semibold text-slate-400 mt-6">
             {transactions.length} expense{transactions.length !== 1 ? 's' : ''} · Total ₹{totalSpent.toLocaleString('en-IN')} spent · GOC Fund
           </p>
         )}
@@ -489,7 +466,7 @@ export default function FundClient() {
       {isAdmin
         ? <AdminLayout adminName={adminName} adminEmail={adminEmail}>{Content}</AdminLayout>
         : (
-          <div className="min-h-screen bg-slate-950 pitch-bg text-slate-100">
+          <div className="min-h-screen bg-[#f4f7fc] pitch-bg text-slate-900">
             <PublicFundHeader />
             {Content}
           </div>

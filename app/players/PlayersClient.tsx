@@ -16,9 +16,9 @@ interface PlayerRow {
   role?: string; battingStyle?: string; bowlingArm?: string; bowlingType?: string
   jerseyNumber?: number; isCaptain?: boolean
   creditBalance?: number; dueBalance?: number
-  advanceMonths?: number       // full future months covered by credit
-  creditRemainder?: number     // leftover after advance months
-  paidMonthsCount?: number     // total paid month records for this player
+  advanceMonths?: number
+  creditRemainder?: number
+  paidMonthsCount?: number
   payment: {
     _id?: string; status: 'paid' | 'pending' | 'partial'
     fine: number; amount: number; total: number
@@ -26,7 +26,6 @@ interface PlayerRow {
   }
 }
 
-// Payment amount modal for flexible allocation
 function PaymentModal({
   player, month, year, monthlyFee, onClose, onSuccess, onOptimisticUpdate,
 }: {
@@ -53,7 +52,6 @@ function PaymentModal({
       })
       const data = await res.json()
       if (!res.ok) { setError(data.error || 'Failed'); return }
-      // Optimistically update this player's row right away
       const s = data.summary
       const newStatus = s.allocations?.[0]?.status === 'paid' ? 'paid' : 'partial'
       onOptimisticUpdate(player._id, newStatus, s.newCredit ?? 0, s.newDue ?? 0)
@@ -66,37 +64,37 @@ function PaymentModal({
     return (
       <Modal title="Payment Recorded" onClose={() => { onSuccess(); onClose() }}>
         <div className="space-y-4">
-          <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4 space-y-2">
-            <p className="text-sm font-semibold text-green-300">₹{result.paidAmount} received</p>
+          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
+            <p className="text-sm font-black text-emerald-700">₹{result.paidAmount} received</p>
             {result.allocations?.map((a: any, i: number) => (
               <div key={i} className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">{MONTH_NAMES[a.month]} {a.year}</span>
-                <span className={a.status === 'paid' ? 'text-green-400 font-semibold' : 'text-yellow-400'}>
+                <span className="text-slate-700 font-bold">{MONTH_NAMES[a.month]} {a.year}</span>
+                <span className={a.status === 'paid' ? 'text-emerald-600 font-extrabold' : 'text-amber-600 font-bold'}>
                   {a.status === 'paid' ? `✓ ₹${a.amountApplied} — Paid` : `Partial ₹${a.amountApplied} (₹${a.due} due)`}
                 </span>
               </div>
             ))}
             {(result.advanceMonths > 0 || result.creditRemainder > 0) && (
-              <div className="border-t border-slate-700 pt-2 space-y-1">
+              <div className="border-t border-emerald-200 pt-2 space-y-1">
                 {result.advanceMonths > 0 && (
-                  <p className="text-xs text-blue-400 font-semibold">
+                  <p className="text-xs text-[#0066ff] font-extrabold">
                     🗓 {result.advanceMonths} month{result.advanceMonths !== 1 ? 's' : ''} advance credit
                   </p>
                 )}
                 {result.creditRemainder > 0 && (
-                  <p className="text-xs text-blue-300">
+                  <p className="text-xs text-[#0066ff] font-bold">
                     +₹{result.creditRemainder} credit balance
                   </p>
                 )}
               </div>
             )}
             {result.newDue > 0 && (
-              <p className="text-xs text-yellow-400 font-semibold border-t border-slate-700 pt-2">
+              <p className="text-xs text-amber-600 font-extrabold border-t border-emerald-200 pt-2">
                 Due remaining: ₹{result.newDue}
               </p>
             )}
           </div>
-          <button onClick={() => { onSuccess(); onClose() }} className="btn-primary w-full text-sm">Done</button>
+          <button onClick={() => { onSuccess(); onClose() }} className="btn-green w-full text-sm">Done</button>
         </div>
       </Modal>
     )
@@ -105,34 +103,34 @@ function PaymentModal({
   return (
     <Modal title={`Mark Payment — ${player.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="bg-slate-900/60 border border-slate-700/50 rounded-xl p-3 text-xs text-slate-400 space-y-1">
-          <p>Monthly fee: <span className="text-white font-semibold">₹{monthlyFee}</span></p>
+        <div className="bg-[#eff3f9] rounded-2xl p-4 text-xs text-slate-600 font-semibold space-y-1">
+          <p>Monthly fee: <span className="text-slate-900 font-black">₹{monthlyFee}</span></p>
           {(player.creditBalance ?? 0) > 0 && (
-            <p>Existing credit: <span className="text-blue-400 font-semibold">₹{player.creditBalance}</span> (will be used first)</p>
+            <p>Existing credit: <span className="text-[#0066ff] font-extrabold">₹{player.creditBalance}</span> (will be used first)</p>
           )}
           {(player.dueBalance ?? 0) > 0 && (
-            <p>Outstanding due: <span className="text-red-400 font-semibold">₹{player.dueBalance}</span></p>
+            <p>Outstanding due: <span className="text-red-600 font-extrabold">₹{player.dueBalance}</span></p>
           )}
           <p className="text-slate-500">Month: {MONTH_NAMES[month]} {year}</p>
         </div>
         <div className="space-y-1.5">
           <label className="label">Amount Paid (₹)</label>
           <div className="relative">
-            <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <IndianRupee size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
-              type="number" min="1" step="1" className="input-field pl-8"
+              type="number" min="1" step="1" className="input-field pl-9"
               value={amount} onChange={e => setAmount(e.target.value)}
               placeholder={`e.g. ${monthlyFee}`} autoFocus
             />
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 font-medium">
             ₹{monthlyFee} = 1 month · ₹{monthlyFee * 2} = 2 months · any amount works
           </p>
         </div>
-        {error && <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{error}</p>}
+        {error && <p className="text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-2xl px-3 py-2">{error}</p>}
         <div className="flex gap-3">
           <button type="button" onClick={onClose} className="btn-ghost flex-1 text-sm">Cancel</button>
-          <button type="submit" disabled={loading} className="btn-primary flex-1 text-sm flex items-center justify-center gap-2">
+          <button type="submit" disabled={loading} className="btn-green flex-1 text-sm flex items-center justify-center gap-2">
             {loading ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}
             Record Payment
           </button>
@@ -172,7 +170,6 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
   const [profilePlayer, setProfilePlayer] = useState<PlayerRow | null>(null)
   const [paymentPlayer, setPaymentPlayer] = useState<PlayerRow | null>(null)
 
-  // Optimistically update a player row immediately after payment — no waiting for refetch
   function optimisticPaymentUpdate(playerId: string, status: 'paid' | 'partial', credit: number, due: number) {
     setPlayers(prev => prev.map(p =>
       p._id === playerId
@@ -222,7 +219,6 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
 
   async function undoPayment(player: PlayerRow) {
     if (!player.payment._id) return
-    // Optimistically update UI immediately
     setPlayers(prev => prev.map(p =>
       p._id === player._id
         ? { ...p, payment: { ...p.payment, _id: undefined, status: 'pending' as const } }
@@ -234,7 +230,6 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
       const data = await res.json().catch(() => ({}))
       if (res.ok) { await fetchPlayers() }
       else {
-        // Revert optimistic update on failure
         setPlayers(prev => prev.map(p => p._id === player._id ? player : p))
         setActionError(data.error || `Failed (${res.status})`)
       }
@@ -295,7 +290,7 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
         <div className="flex items-start justify-between">
           <div>
             <h1 className="section-title">Players</h1>
-            <p className="text-sm text-slate-400 mt-0.5">{players.length} registered members</p>
+            <p className="text-sm text-slate-500 font-semibold mt-0.5">{players.length} registered members</p>
           </div>
           <button onClick={() => setShowAdd(true)} className="btn-primary flex items-center gap-2 text-sm">
             <UserPlus size={16} />
@@ -305,9 +300,9 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
         </div>
 
         {actionError && (
-          <div className="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
-            <span className="text-sm text-red-300 flex-1">{actionError}</span>
-            <button onClick={() => setActionError('')}><X size={16} className="text-red-400" /></button>
+          <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-2xl">
+            <span className="text-sm font-bold text-red-600 flex-1">{actionError}</span>
+            <button onClick={() => setActionError('')}><X size={16} className="text-red-500" /></button>
           </div>
         )}
 
@@ -315,7 +310,7 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
         <div className="card p-4 space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input className="input-field pl-10 text-sm" placeholder="Search by name or phone..."
                 value={search} onChange={e => setSearch(e.target.value)} />
             </div>
@@ -328,15 +323,15 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
               </select>
             </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Filter size={12} className="text-slate-500 mr-1" />
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Filter size={13} className="text-slate-400 mr-1" />
             {filterTabs.map(({ key, label, count }) => (
               <button key={key} onClick={() => setFilterStatus(key)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
-                  filterStatus === key ? 'bg-green-600 text-white shadow-lg shadow-green-900/30' : 'text-slate-400 hover:text-white hover:bg-slate-700/60'
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${
+                  filterStatus === key ? 'bg-[#ff5e14] text-white shadow-bubble-orange' : 'bg-[#eef2f8] text-slate-600 hover:text-slate-900'
                 }`}>
                 {label}
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${filterStatus === key ? 'bg-white/20' : 'bg-slate-700'}`}>{count}</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${filterStatus === key ? 'bg-white/25 text-white' : 'bg-white text-slate-700'}`}>{count}</span>
               </button>
             ))}
           </div>
@@ -345,31 +340,31 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
         {/* Player Table */}
         <div className="card overflow-hidden">
           {loading ? (
-            <div className="divide-y divide-slate-700/40">
+            <div className="divide-y divide-slate-100">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="px-5 py-4 flex items-center gap-3 animate-pulse">
-                  <div className="w-9 h-9 bg-slate-700 rounded-full flex-shrink-0" />
+                <div key={i} className="px-5 py-4 flex items-center gap-3">
+                  <div className="w-9 h-9 skeleton rounded-2xl flex-shrink-0" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3.5 bg-slate-700 rounded w-1/3" />
-                    <div className="h-2.5 bg-slate-700/60 rounded w-1/4" />
+                    <div className="h-3.5 skeleton rounded-full w-1/3" />
+                    <div className="h-2.5 skeleton rounded-full w-1/4" />
                   </div>
-                  <div className="h-7 bg-slate-700 rounded-lg w-20" />
+                  <div className="h-7 skeleton rounded-full w-20" />
                 </div>
               ))}
             </div>
           ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
-              <Users size={24} className="text-slate-500 mx-auto mb-3" />
-              <p className="text-slate-400 font-medium">No players found</p>
+              <Users size={24} className="text-slate-300 mx-auto mb-3" />
+              <p className="text-slate-500 font-bold">No players found</p>
             </div>
           ) : (
             <>
-              <div className="hidden lg:grid lg:grid-cols-[2fr_130px_120px_120px_160px_80px] gap-4 px-5 py-3 border-b border-slate-700/50 bg-slate-800/40">
+              <div className="hidden lg:grid lg:grid-cols-[2fr_130px_120px_120px_160px_80px] gap-4 px-5 py-3 border-b border-slate-100 bg-[#f8fafd]">
                 {['Player', 'Phone', 'Months Paid', 'Credit/Due', 'Status', ''].map(h => (
-                  <span key={h} className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">{h}</span>
+                  <span key={h} className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">{h}</span>
                 ))}
               </div>
-              <div className="divide-y divide-slate-700/30">
+              <div className="divide-y divide-slate-100">
                 {filtered.map(player => {
                   const isPaid    = player.payment.status === 'paid'
                   const isPartial = player.payment.status === 'partial'
@@ -377,25 +372,25 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
                   const credit    = player.creditBalance ?? 0
                   const due       = player.dueBalance    ?? 0
 
-                  const avatarColor = isPaid ? 'from-green-600 to-green-800'
-                    : isPartial ? 'from-blue-600 to-blue-800'
-                    : 'from-yellow-600 to-amber-800'
+                  const avatarColor = isPaid ? 'from-[#22c55e] to-[#16a34a]'
+                    : isPartial ? 'from-[#1b7cff] to-[#0055ff]'
+                    : 'from-[#ff7024] to-[#ff4f00]'
 
                   return (
-                    <div key={player._id} className="group hover:bg-slate-700/20 transition-all duration-200">
+                    <div key={player._id} className="group hover:bg-orange-50/35 transition-all duration-200">
                       {/* Mobile */}
                       <div className="lg:hidden px-4 py-4 space-y-3">
                         <div className="flex items-center justify-between">
                           <button onClick={() => setCardPlayer(player)} className="flex items-center gap-3 min-w-0 text-left">
-                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white bg-gradient-to-br ${avatarColor} flex-shrink-0`}>
+                            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center text-xs font-black text-white bg-gradient-to-br ${avatarColor} shadow-sm flex-shrink-0`}>
                               {player.name.charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-white truncate flex items-center gap-1">
+                              <p className="text-sm font-extrabold text-slate-900 truncate flex items-center gap-1.5">
                                 {player.name}
-                                {player.isCaptain && <Crown size={12} className="text-yellow-400 fill-yellow-400 flex-shrink-0" />}
+                                {player.isCaptain && <Crown size={12} className="text-amber-500 fill-amber-400 flex-shrink-0" />}
                               </p>
-                              <p className="text-xs text-slate-500">{player.phone}</p>
+                              <p className="text-xs text-slate-500 font-medium">{player.phone}</p>
                             </div>
                           </button>
                           {isPaid ? <span className="badge-paid"><CheckCircle2 size={11} />Paid</span>
@@ -403,75 +398,75 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
                             : <span className="badge-pending"><Clock size={11} />Pending</span>}
                         </div>
                         {(credit > 0 || due > 0 || (player.paidMonthsCount ?? 0) > 0) && (
-                          <div className="flex items-center gap-3 text-xs flex-wrap">
+                          <div className="flex items-center gap-2.5 text-xs flex-wrap">
                             {(player.paidMonthsCount ?? 0) > 0 && (
-                              <span className="text-green-400 font-semibold">{player.paidMonthsCount} month{(player.paidMonthsCount ?? 0) !== 1 ? 's' : ''} paid</span>
+                              <span className="text-emerald-600 font-bold">{player.paidMonthsCount} month{(player.paidMonthsCount ?? 0) !== 1 ? 's' : ''} paid</span>
                             )}
                             {(player.advanceMonths ?? 0) > 0 && (
-                              <span className="text-blue-400 font-semibold">{player.advanceMonths} mo advance</span>
+                              <span className="text-[#0066ff] font-bold">{player.advanceMonths} mo advance</span>
                             )}
                             {(player.creditRemainder ?? 0) > 0 && (
-                              <span className="text-blue-300">+₹{player.creditRemainder}</span>
+                              <span className="text-blue-500 font-semibold">+₹{player.creditRemainder}</span>
                             )}
-                            {due > 0 && <span className="text-yellow-400">₹{due} due</span>}
+                            {due > 0 && <span className="text-amber-600 font-bold">₹{due} due</span>}
                           </div>
                         )}
                         <div className="flex items-center justify-end gap-2">
                           {isPaid || isPartial ? (
                             <button onClick={() => undoPayment(player)} disabled={isActing}
-                              className="text-xs px-2.5 py-1.5 border border-slate-600 text-slate-400 hover:border-red-600 hover:text-red-400 rounded-lg transition-all disabled:opacity-50 flex items-center gap-1">
+                              className="text-xs px-3 py-1.5 bg-[#eef2f8] text-slate-600 hover:bg-red-50 hover:text-red-600 rounded-full font-bold transition-all disabled:opacity-50 flex items-center gap-1">
                               {isActing ? <Loader2 size={11} className="animate-spin" /> : <RotateCcw size={11} />} Undo
                             </button>
                           ) : (
                             <button onClick={() => setPaymentPlayer(player)} disabled={isActing}
-                              className="text-xs px-3 py-1.5 bg-green-600 hover:bg-green-500 text-white rounded-lg flex items-center gap-1 font-medium disabled:opacity-50">
+                              className="text-xs px-3.5 py-1.5 bg-[#16c653] hover:bg-emerald-500 text-white rounded-full flex items-center gap-1 font-bold shadow-sm disabled:opacity-50">
                               <CheckCircle2 size={11} /> Mark Paid
                             </button>
                           )}
                           <button onClick={() => { setEditPlayer(player); setEditForm({ name: player.name, phone: player.phone, email: player.email || '', joiningDate: player.joiningDate?.slice(0, 10) || '' }) }}
-                            className="text-xs px-2.5 py-1.5 border border-slate-600 text-slate-400 hover:border-blue-600 hover:text-blue-400 rounded-lg">Edit</button>
+                            className="text-xs px-3 py-1.5 bg-[#eef2f8] text-slate-600 hover:bg-blue-50 hover:text-[#0066ff] rounded-full font-bold">Edit</button>
                           <button onClick={() => setDeleteId(player._id)}
-                            className="text-xs px-2.5 py-1.5 border border-slate-600 text-slate-400 hover:border-red-600 hover:text-red-400 rounded-lg"><Trash2 size={11} /></button>
-                          <Link href={`/player/${player._id}`} className="text-slate-600 hover:text-slate-300"><ChevronRight size={15} /></Link>
+                            className="text-xs px-2.5 py-1.5 bg-[#eef2f8] text-slate-600 hover:bg-red-50 hover:text-red-600 rounded-full"><Trash2 size={12} /></button>
+                          <Link href={`/player/${player._id}`} className="text-slate-400 hover:text-slate-900"><ChevronRight size={15} /></Link>
                         </div>
                       </div>
 
                       {/* Desktop */}
                       <div className="hidden lg:grid lg:grid-cols-[2fr_130px_120px_120px_160px_80px] gap-4 px-5 py-3.5 items-center">
                         <button onClick={() => setCardPlayer(player)} className="flex items-center gap-3 min-w-0 text-left group/name">
-                          <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white bg-gradient-to-br ${avatarColor} flex-shrink-0`}>
+                          <div className={`w-9 h-9 rounded-2xl flex items-center justify-center text-xs font-black text-white bg-gradient-to-br ${avatarColor} shadow-sm flex-shrink-0`}>
                             {player.name.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-white truncate flex items-center gap-1 group-hover/name:text-green-400">
+                            <p className="text-sm font-extrabold text-slate-900 truncate flex items-center gap-1.5 group-hover/name:text-[#ff5e14]">
                               {player.name}
-                              {player.isCaptain && <Crown size={12} className="text-yellow-400 fill-yellow-400 flex-shrink-0" />}
+                              {player.isCaptain && <Crown size={12} className="text-amber-500 fill-amber-400 flex-shrink-0" />}
                             </p>
-                            <p className="text-xs text-slate-500 truncate">{player.email || '—'}</p>
+                            <p className="text-xs text-slate-400 font-medium truncate">{player.email || '—'}</p>
                           </div>
                         </button>
-                        <p className="text-sm text-slate-300">{player.phone}</p>
+                        <p className="text-sm font-semibold text-slate-600">{player.phone || '—'}</p>
                         <div className="text-xs space-y-0.5">
                           {(player.paidMonthsCount ?? 0) > 0
-                            ? <p className="text-green-400 font-semibold">{player.paidMonthsCount} month{(player.paidMonthsCount ?? 0) !== 1 ? 's' : ''} paid</p>
-                            : <p className="text-slate-500">—</p>
+                            ? <p className="text-emerald-600 font-extrabold">{player.paidMonthsCount} month{(player.paidMonthsCount ?? 0) !== 1 ? 's' : ''} paid</p>
+                            : <p className="text-slate-300">—</p>
                           }
                           {isPartial && player.payment.amount > 0 && (
-                            <p className="text-yellow-400 text-[11px]">₹{player.payment.amount} partial</p>
+                            <p className="text-amber-600 font-bold text-[11px]">₹{player.payment.amount} partial</p>
                           )}
                         </div>
                         <div className="text-xs space-y-0.5">
                           {(player.advanceMonths ?? 0) > 0 && (
-                            <p className="text-blue-400 font-semibold">{player.advanceMonths} mo advance</p>
+                            <p className="text-[#0066ff] font-extrabold">{player.advanceMonths} mo advance</p>
                           )}
                           {(player.creditRemainder ?? 0) > 0 && (
-                            <p className="text-blue-300">+₹{player.creditRemainder} credit</p>
+                            <p className="text-blue-500 font-bold">+₹{player.creditRemainder} credit</p>
                           )}
                           {(player.dueBalance ?? 0) > 0 && (
-                            <p className="text-yellow-400 font-semibold">₹{player.dueBalance} due</p>
+                            <p className="text-amber-600 font-extrabold">₹{player.dueBalance} due</p>
                           )}
                           {!(player.advanceMonths ?? 0) && !(player.creditRemainder ?? 0) && !(player.dueBalance ?? 0) && (
-                            <p className="text-slate-600">—</p>
+                            <p className="text-slate-300">—</p>
                           )}
                         </div>
                         <div className="flex items-center gap-2">
@@ -479,7 +474,7 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
                             <>
                               <span className="badge-paid"><CheckCircle2 size={11} />Paid</span>
                               <button onClick={() => undoPayment(player)} disabled={isActing}
-                                className="opacity-0 group-hover:opacity-100 p-1 text-slate-600 hover:text-red-400 transition-all">
+                                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all">
                                 {isActing ? <Loader2 size={13} className="animate-spin" /> : <RotateCcw size={13} />}
                               </button>
                             </>
@@ -487,13 +482,13 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
                             <>
                               <span className="badge-pending"><IndianRupee size={11} />Partial</span>
                               <button onClick={() => setPaymentPlayer(player)} disabled={isActing}
-                                className="text-xs px-2 py-1 bg-green-600/20 hover:bg-green-600 border border-green-600/40 text-green-400 hover:text-white rounded-lg transition-all disabled:opacity-50">
+                                className="text-xs px-2.5 py-1 bg-emerald-100 hover:bg-[#16c653] text-emerald-700 hover:text-white rounded-full font-bold transition-all disabled:opacity-50">
                                 {isActing ? <Loader2 size={11} className="animate-spin" /> : 'Pay more'}
                               </button>
                             </>
                           ) : (
                             <button onClick={() => setPaymentPlayer(player)} disabled={isActing}
-                              className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600/20 hover:bg-green-600 border border-green-600/40 hover:border-green-600 text-green-400 hover:text-white text-xs font-semibold rounded-lg transition-all disabled:opacity-50">
+                              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-100 hover:bg-[#16c653] text-emerald-700 hover:text-white text-xs font-extrabold rounded-full transition-all disabled:opacity-50">
                               {isActing ? <Loader2 size={11} className="animate-spin" /> : <CheckCircle2 size={11} />}
                               Mark Paid
                             </button>
@@ -501,9 +496,9 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
                         </div>
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button onClick={() => { setEditPlayer(player); setEditForm({ name: player.name, phone: player.phone, email: player.email || '', joiningDate: player.joiningDate?.slice(0, 10) || '' }) }}
-                            className="p-1.5 text-slate-500 hover:text-blue-400 rounded-lg hover:bg-blue-900/20 transition-all">✎</button>
+                            className="p-1.5 text-slate-400 hover:text-[#0066ff] rounded-full hover:bg-blue-50 transition-all">✎</button>
                           <button onClick={() => setDeleteId(player._id)}
-                            className="p-1.5 text-slate-500 hover:text-red-400 rounded-lg hover:bg-red-900/20 transition-all"><Trash2 size={13} /></button>
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-full hover:bg-red-50 transition-all"><Trash2 size={13} /></button>
                         </div>
                       </div>
                     </div>
@@ -524,7 +519,6 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
         />
       )}
 
-      {/* Add Modal */}
       {showAdd && (
         <Modal title="Add New Player" onClose={() => { setShowAdd(false); setAddError('') }}>
           <form onSubmit={handleAddPlayer} className="space-y-4">
@@ -536,7 +530,7 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
               <input className="input-field" type="email" value={addForm.email} onChange={e => setAddForm({ ...addForm, email: e.target.value })} /></div>
             <div className="space-y-1.5"><label className="label">Joining Date</label>
               <input className="input-field" type="date" value={addForm.joiningDate} onChange={e => setAddForm({ ...addForm, joiningDate: e.target.value })} /></div>
-            {addError && <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{addError}</p>}
+            {addError && <p className="text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-2xl px-3 py-2">{addError}</p>}
             <div className="flex gap-3 pt-2">
               <button type="button" onClick={() => setShowAdd(false)} className="btn-ghost flex-1 text-sm">Cancel</button>
               <button type="submit" disabled={addLoading} className="btn-primary flex-1 text-sm flex items-center justify-center gap-2">
@@ -547,7 +541,6 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
         </Modal>
       )}
 
-      {/* Edit Modal */}
       {editPlayer && (
         <Modal title="Edit Player" onClose={() => { setEditPlayer(null); setEditError('') }}>
           <form onSubmit={handleEditPlayer} className="space-y-4">
@@ -559,7 +552,7 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
               <input className="input-field" type="email" value={editForm.email} onChange={e => setEditForm({ ...editForm, email: e.target.value })} /></div>
             <div className="space-y-1.5"><label className="label">Joining Date</label>
               <input className="input-field" type="date" value={editForm.joiningDate} onChange={e => setEditForm({ ...editForm, joiningDate: e.target.value })} /></div>
-            {editError && <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{editError}</p>}
+            {editError && <p className="text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-2xl px-3 py-2">{editError}</p>}
             <div className="flex gap-3 pt-2">
               <button type="button" onClick={() => setEditPlayer(null)} className="btn-ghost flex-1 text-sm">Cancel</button>
               <button type="submit" disabled={editLoading} className="btn-primary flex-1 text-sm flex items-center justify-center gap-2">
@@ -570,18 +563,17 @@ export default function PlayersClient({ adminName, adminEmail }: { adminName: st
         </Modal>
       )}
 
-      {/* Delete Confirm */}
       {deleteId && (
         <Modal title="Remove Player" onClose={() => setDeleteId(null)}>
           <div className="space-y-4">
-            <p className="text-sm text-slate-300">
-              Remove <span className="font-semibold text-white">{players.find(p => p._id === deleteId)?.name}</span>?
+            <p className="text-sm text-slate-600 font-medium">
+              Remove <span className="font-extrabold text-slate-900">{players.find(p => p._id === deleteId)?.name}</span>?
               Their payment history will be kept.
             </p>
             <div className="flex gap-3">
               <button onClick={() => setDeleteId(null)} className="btn-ghost flex-1 text-sm">Cancel</button>
               <button onClick={() => handleDeletePlayer(deleteId)} disabled={deleteLoading}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-sm font-semibold disabled:opacity-50">
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-full text-sm font-bold disabled:opacity-50">
                 {deleteLoading ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} Remove
               </button>
             </div>

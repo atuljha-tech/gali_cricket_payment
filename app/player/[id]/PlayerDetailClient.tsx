@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import AdminLayout from '@/components/AdminLayout'
-import { ArrowLeft, CheckCircle2, Clock, Phone, Mail, Calendar, Crown, Shield, CircleDot, Pencil, IndianRupee, ChevronDown, ChevronUp } from 'lucide-react'
+import { ArrowLeft, Clock, Phone, Mail, Calendar, Crown, Shield, CircleDot, Pencil, IndianRupee, ChevronDown, ChevronUp } from 'lucide-react'
 import { MONTH_NAMES } from '@/lib/fineCalculator'
 import { battingLabel, bowlingLabel } from '@/lib/playerMeta'
 import PlayerProfileEditModal from '@/components/PlayerProfileEditModal'
@@ -33,38 +33,38 @@ function formatDate(s?: string) {
 function TxnCard({ txn }: { txn: TransactionEntry }) {
   const [open, setOpen] = useState(true)
   return (
-    <div className="bg-slate-800/50 border border-slate-700/40 rounded-xl overflow-hidden">
+    <div className="card overflow-hidden">
       <button onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-700/30 transition-colors">
+        className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f8fafd] transition-colors">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-green-500/15 rounded-lg flex items-center justify-center flex-shrink-0">
-            <IndianRupee size={14} className="text-green-400" />
+          <div className="w-9 h-9 bg-emerald-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+            <IndianRupee size={14} className="text-emerald-600" />
           </div>
           <div className="text-left">
-            <p className="text-sm font-bold text-white">₹{txn.paidAmount} paid</p>
-            <p className="text-[11px] text-slate-500">{formatDate(txn.paidAt)} · by {txn.adminName}</p>
+            <p className="text-sm font-black text-slate-900">₹{txn.paidAmount} paid</p>
+            <p className="text-[11px] text-slate-500 font-semibold">{formatDate(txn.paidAt)} · by {txn.adminName}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           {txn.creditGenerated && (
-            <div className="flex items-center gap-1 bg-blue-500/10 border border-blue-500/20 rounded-lg px-2 py-1">
-              <span className="text-[10px] font-semibold text-blue-400">+₹{txn.creditGenerated} Credit</span>
+            <div className="flex items-center gap-1 bg-blue-50 border border-blue-200 rounded-full px-2.5 py-0.5">
+              <span className="text-[10px] font-extrabold text-[#0066ff]">+₹{txn.creditGenerated} Credit</span>
             </div>
           )}
-          <span className="text-xs text-slate-500">{txn.months.length} month{txn.months.length !== 1 ? 's' : ''}</span>
-          {open ? <ChevronUp size={14} className="text-slate-500" /> : <ChevronDown size={14} className="text-slate-500" />}
+          <span className="text-xs font-bold text-slate-500">{txn.months.length} month{txn.months.length !== 1 ? 's' : ''}</span>
+          {open ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
         </div>
       </button>
       {open && (
-        <div className="px-4 pb-3 space-y-1.5 border-t border-slate-700/40 pt-3">
+        <div className="px-4 pb-3.5 space-y-2 border-t border-slate-100 pt-3 bg-[#f8fafd]">
           {txn.months.map((m, i) => (
             <div key={i} className="flex items-center justify-between text-xs">
-              <span className="text-slate-300 font-medium">{MONTH_NAMES[m.month]} {m.year}</span>
+              <span className="text-slate-700 font-bold">{MONTH_NAMES[m.month]} {m.year}</span>
               <div className="flex items-center gap-3">
                 {m.status === 'paid'
-                  ? <span className="text-green-400 font-semibold">✓ ₹{m.amountApplied} — Paid</span>
-                  : <span className="text-yellow-400">₹{m.amountApplied} — Partial (₹{30 - m.amountApplied} due)</span>}
-                {m.receiptNo && <span className="text-slate-600 font-mono text-[10px]">{m.receiptNo}</span>}
+                  ? <span className="text-emerald-600 font-extrabold">✓ ₹{m.amountApplied} — Paid</span>
+                  : <span className="text-amber-600 font-bold">₹{m.amountApplied} — Partial (₹{30 - m.amountApplied} due)</span>}
+                {m.receiptNo && <span className="text-slate-400 font-mono text-[10px]">{m.receiptNo}</span>}
               </div>
             </div>
           ))}
@@ -102,10 +102,10 @@ export default function PlayerDetailClient({ playerId, adminName, adminEmail }: 
 
   if (loading) return (
     <AdminLayout adminName={adminName}>
-      <div className="space-y-4 animate-pulse max-w-2xl">
-        <div className="h-8 bg-slate-700 rounded-xl w-1/4" />
+      <div className="space-y-4 max-w-2xl">
+        <div className="h-8 skeleton rounded-full w-1/4" />
         <div className="card p-6 space-y-4">
-          <div className="flex gap-4"><div className="w-16 h-16 bg-slate-700 rounded-2xl" /><div className="flex-1 space-y-3"><div className="h-5 bg-slate-700 rounded w-1/2" /><div className="h-3 bg-slate-700/60 rounded w-1/3" /></div></div>
+          <div className="flex gap-4"><div className="w-16 h-16 skeleton rounded-3xl" /><div className="flex-1 space-y-3"><div className="h-5 skeleton rounded-full w-1/2" /><div className="h-3 skeleton rounded-full w-1/3" /></div></div>
         </div>
       </div>
     </AdminLayout>
@@ -114,7 +114,7 @@ export default function PlayerDetailClient({ playerId, adminName, adminEmail }: 
   if (!player) return (
     <AdminLayout adminName={adminName}>
       <div className="card p-12 text-center max-w-2xl">
-        <p className="text-slate-500">Player not found</p>
+        <p className="text-slate-500 font-bold">Player not found</p>
         <Link href="/players" className="btn-primary mt-4 inline-block text-sm">← Back to Players</Link>
       </div>
     </AdminLayout>
@@ -126,52 +126,51 @@ export default function PlayerDetailClient({ playerId, adminName, adminEmail }: 
   return (
     <AdminLayout adminName={adminName}>
       <div className="space-y-5 max-w-2xl">
-        <Link href="/players" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors">
+        <Link href="/players" className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors">
           <ArrowLeft size={15} /> Back to Players
         </Link>
 
-        {/* Profile */}
         <div className="card p-6 relative">
           {isSuperAdmin && (
             <button onClick={() => setEditOpen(true)}
-              className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 btn-ghost text-xs z-10">
+              className="absolute top-4 right-4 flex items-center gap-1.5 px-3.5 py-1.5 btn-ghost text-xs z-10">
               <Pencil size={13} /> Edit
             </button>
           )}
           <div className="flex items-start gap-5">
             <div className="relative flex-shrink-0">
-              <div className="w-16 h-16 bg-gradient-to-br from-green-600 to-green-800 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-lg shadow-green-900/30">
+              <div className="w-16 h-16 bg-gradient-to-br from-[#22c55e] to-[#16a34a] rounded-3xl flex items-center justify-center text-2xl font-black text-white shadow-bubble-green">
                 {player.jerseyNumber != null ? player.jerseyNumber : player.name.charAt(0).toUpperCase()}
               </div>
               {player.isCaptain && (
-                <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-yellow-400 flex items-center justify-center shadow-lg ring-2 ring-yellow-200">
-                  <Crown size={14} className="text-yellow-900 fill-yellow-900" />
+                <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#ffc700] flex items-center justify-center shadow-lg ring-2 ring-white">
+                  <Crown size={14} className="text-slate-950 fill-slate-950" />
                 </div>
               )}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl font-black text-white">{player.name}</h1>
+                <h1 className="text-xl font-black text-slate-900">{player.name}</h1>
                 {player.isCaptain && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-yellow-900 bg-yellow-400 px-2 py-0.5 rounded-full">
-                    <Crown size={10} className="fill-yellow-900" /> CAPTAIN
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-slate-950 bg-[#ffc700] px-2.5 py-0.5 rounded-full">
+                    <Crown size={10} className="fill-slate-950" /> CAPTAIN
                   </span>
                 )}
                 {player.role && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">{player.role}</span>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#0066ff] border border-blue-200">{player.role}</span>
                 )}
               </div>
               <div className="mt-2.5 space-y-1.5">
-                <div className="flex items-center gap-2 text-sm text-slate-400">
-                  <Phone size={13} className="text-slate-500" /> {player.phone || '—'}
+                <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
+                  <Phone size={13} className="text-[#ff5e14]" /> {player.phone || '—'}
                 </div>
                 {player.email && (
-                  <div className="flex items-center gap-2 text-sm text-slate-400">
-                    <Mail size={13} className="text-slate-500" /> {player.email}
+                  <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
+                    <Mail size={13} className="text-[#0066ff]" /> {player.email}
                   </div>
                 )}
-                <div className="flex items-center gap-2 text-sm text-slate-400">
-                  <Calendar size={13} className="text-slate-500" />
+                <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
+                  <Calendar size={13} className="text-emerald-600" />
                   Joined {new Date(player.joiningDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </div>
               </div>
@@ -180,53 +179,51 @@ export default function PlayerDetailClient({ playerId, adminName, adminEmail }: 
 
           {(player.battingStyle || player.bowlingArm || player.role) && (
             <div className="grid grid-cols-2 gap-3 mt-5">
-              <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+              <div className="bg-[#eff3f9] rounded-2xl p-3.5">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <Shield size={12} className="text-emerald-400" />
+                  <Shield size={12} className="text-emerald-600" />
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Batting</span>
                 </div>
-                <p className={`text-sm font-semibold ${player.battingStyle ? 'text-white' : 'text-slate-600'}`}>
+                <p className={`text-sm font-extrabold ${player.battingStyle ? 'text-slate-900' : 'text-slate-400'}`}>
                   {battingLabel(player.battingStyle) || 'Not set'}
                 </p>
               </div>
-              <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+              <div className="bg-[#eff3f9] rounded-2xl p-3.5">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <CircleDot size={12} className="text-indigo-400" />
+                  <CircleDot size={12} className="text-[#0066ff]" />
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Bowling</span>
                 </div>
-                <p className={`text-sm font-semibold ${player.bowlingArm ? 'text-white' : 'text-slate-600'}`}>
+                <p className={`text-sm font-extrabold ${player.bowlingArm ? 'text-slate-900' : 'text-slate-400'}`}>
                   {bowlingLabel(player.bowlingArm, player.bowlingType) || "Doesn't bowl"}
                 </p>
               </div>
             </div>
           )}
 
-          {/* Mini stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-700/40">
-            <div className="text-center">
-              <p className="text-lg font-bold text-white">{paidMonths}</p>
-              <p className="text-xs text-slate-500 mt-0.5">Months Paid</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100">
+            <div className="text-center bg-[#eff3f9] rounded-2xl py-3">
+              <p className="text-lg font-black text-slate-900">{paidMonths}</p>
+              <p className="text-xs text-slate-500 font-semibold mt-0.5">Months Paid</p>
             </div>
-            <div className="text-center">
-              <p className="text-lg font-bold text-green-400">₹{totalPaid}</p>
-              <p className="text-xs text-slate-500 mt-0.5">Total Paid</p>
+            <div className="text-center bg-emerald-50 rounded-2xl py-3">
+              <p className="text-lg font-black text-emerald-600">₹{totalPaid}</p>
+              <p className="text-xs text-slate-500 font-semibold mt-0.5">Total Paid</p>
             </div>
-            <div className="text-center">
-              <p className={`text-lg font-bold ${creditBalance > 0 ? 'text-blue-400' : 'text-slate-600'}`}>₹{creditBalance}</p>
-              <p className="text-xs text-slate-500 mt-0.5">Credit</p>
+            <div className="text-center bg-blue-50 rounded-2xl py-3">
+              <p className={`text-lg font-black ${creditBalance > 0 ? 'text-[#0066ff]' : 'text-slate-400'}`}>₹{creditBalance}</p>
+              <p className="text-xs text-slate-500 font-semibold mt-0.5">Credit</p>
             </div>
-            <div className="text-center">
-              <p className={`text-lg font-bold ${dueBalance > 0 ? 'text-yellow-400' : 'text-slate-600'}`}>₹{dueBalance}</p>
-              <p className="text-xs text-slate-500 mt-0.5">Due</p>
+            <div className="text-center bg-amber-50 rounded-2xl py-3">
+              <p className={`text-lg font-black ${dueBalance > 0 ? 'text-amber-600' : 'text-slate-400'}`}>₹{dueBalance}</p>
+              <p className="text-xs text-slate-500 font-semibold mt-0.5">Due</p>
             </div>
           </div>
         </div>
 
-        {/* Transaction History (admin view — shows full allocation breakdown) */}
         <div>
-          <h2 className="text-sm font-bold text-slate-300 mb-3">Payment History</h2>
+          <h2 className="text-sm font-black text-slate-700 mb-3">Payment History</h2>
           {txnHistory.length === 0 ? (
-            <div className="card p-8 text-center text-slate-500 text-sm">No payment records yet</div>
+            <div className="card p-8 text-center text-slate-400 font-semibold text-sm">No payment records yet</div>
           ) : (
             <div className="space-y-3">
               {txnHistory.map(txn => (
@@ -236,24 +233,23 @@ export default function PlayerDetailClient({ playerId, adminName, adminEmail }: 
           )}
         </div>
 
-        {/* Credit/Due summary if any */}
         {(creditBalance > 0 || dueBalance > 0) && (
-          <div className="card p-4 flex items-center gap-4">
+          <div className="card p-4 flex items-center gap-4 flex-wrap">
             {creditBalance > 0 && (
-              <div className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 rounded-xl px-4 py-2.5">
-                <IndianRupee size={14} className="text-blue-400" />
+              <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-2xl px-4 py-2.5">
+                <IndianRupee size={14} className="text-[#0066ff]" />
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-wide">Credit Balance</p>
-                  <p className="text-lg font-black text-blue-400">₹{creditBalance}</p>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wide">Credit Balance</p>
+                  <p className="text-lg font-black text-[#0066ff]">₹{creditBalance}</p>
                 </div>
               </div>
             )}
             {dueBalance > 0 && (
-              <div className="flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/20 rounded-xl px-4 py-2.5">
-                <Clock size={14} className="text-yellow-400" />
+              <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5">
+                <Clock size={14} className="text-amber-600" />
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-wide">Due Balance</p>
-                  <p className="text-lg font-black text-yellow-400">₹{dueBalance}</p>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wide">Due Balance</p>
+                  <p className="text-lg font-black text-amber-600">₹{dueBalance}</p>
                 </div>
               </div>
             )}

@@ -30,10 +30,10 @@ export interface PlayerCardData {
 }
 
 const roleAccent: Record<string, string> = {
-  'Batsman':       'from-emerald-600 to-green-800',
-  'Bowler':        'from-indigo-600 to-violet-800',
-  'All-rounder':   'from-amber-500 to-orange-700',
-  'Wicket-keeper': 'from-cyan-600 to-blue-800',
+  'Batsman':       'from-[#16c653] to-[#0d943c]',
+  'Bowler':        'from-[#1b7cff] to-[#0052ff]',
+  'All-rounder':   'from-[#ff7024] to-[#ff4d00]',
+  'Wicket-keeper': 'from-[#ffc700] to-[#f59e0b]',
 }
 
 export default function PlayerCard({
@@ -55,44 +55,46 @@ export default function PlayerCard({
   const batting = battingLabel(player.battingStyle)
   const bowling = bowlingLabel(player.bowlingArm, player.bowlingType)
   const hasProfile = player.role || batting || bowling
-  const accent = roleAccent[player.role || ''] || 'from-slate-600 to-slate-800'
+  const accent = roleAccent[player.role || ''] || 'from-[#0f172a] to-[#334155]'
+  const isKeeper = player.role === 'Wicket-keeper'
   const isPaid = player.payment?.status === 'paid'
   const isLate = player.payment && !isPaid && player.payment.fine > 0
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md" onClick={onClose}>
-      <div className="w-full max-w-md card overflow-hidden animate-slide-up" onClick={(e) => e.stopPropagation()}>
-        {/* Banner */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md" onClick={onClose}>
+      <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-[30px] shadow-[0_28px_60px_-15px_rgba(15,23,42,0.28)] overflow-hidden animate-slide-up" onClick={(e) => e.stopPropagation()}>
+        {/* Vibrant Sport Bubble Banner */}
         <div className={`relative px-6 pt-6 pb-5 bg-gradient-to-br ${accent}`}>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_-20%,rgba(255,255,255,0.25),transparent_60%)]" />
+          <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/20 blur-xl" />
+          <div className="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-white/15" />
           <button onClick={onClose}
-            className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-black/20">
+            className={`absolute top-3.5 right-3.5 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/15 hover:bg-black/25 transition-colors ${isKeeper ? 'text-slate-900' : 'text-white'}`}>
             <X size={16} />
           </button>
 
           <div className="relative z-10 flex items-center gap-4">
             <div className="relative">
-              <div className="w-16 h-16 rounded-2xl bg-black/25 border border-white/25 flex items-center justify-center text-2xl font-black text-white shadow-lg">
+              <div className={`w-16 h-16 rounded-2xl bg-white/25 backdrop-blur-sm border border-white/40 flex items-center justify-center text-2xl font-black shadow-lg ${isKeeper ? 'text-slate-900' : 'text-white'}`}>
                 {player.jerseyNumber != null ? player.jerseyNumber : player.name.charAt(0).toUpperCase()}
               </div>
               {player.isCaptain && (
-                <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-yellow-400 flex items-center justify-center shadow-lg ring-2 ring-yellow-200" title="Team Captain">
-                  <Crown size={14} className="text-yellow-900 fill-yellow-900" />
+                <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#ffc700] flex items-center justify-center shadow-lg ring-2 ring-white" title="Team Captain">
+                  <Crown size={14} className="text-slate-900 fill-slate-900" />
                 </div>
               )}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl font-black text-white truncate">{player.name}</h2>
+                <h2 className={`text-xl font-black truncate ${isKeeper ? 'text-slate-900' : 'text-white'}`}>{player.name}</h2>
                 {player.isCaptain && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-yellow-900 bg-yellow-400 px-2 py-0.5 rounded-full">
-                    <Crown size={10} className="fill-yellow-900" /> CAPTAIN
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-slate-900 bg-[#ffc700] px-2.5 py-0.5 rounded-full shadow-sm">
+                    <Crown size={10} className="fill-slate-900" /> CAPTAIN
                   </span>
                 )}
               </div>
               {player.role
-                ? <p className="text-white/90 text-sm font-semibold mt-0.5">{player.role}</p>
-                : <p className="text-white/60 text-sm mt-0.5">Role not set</p>}
+                ? <p className={`text-sm font-bold mt-0.5 ${isKeeper ? 'text-slate-800' : 'text-white/90'}`}>{player.role}</p>
+                : <p className={`text-sm mt-0.5 ${isKeeper ? 'text-slate-700' : 'text-white/75'}`}>Role not set</p>}
             </div>
           </div>
         </div>
@@ -100,34 +102,34 @@ export default function PlayerCard({
         {/* Speciality tiles */}
         <div className="px-6 py-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+            <div className="bg-[#eff3f9] rounded-2xl p-3.5">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <Shield size={12} className="text-emerald-400" />
+                <Shield size={12} className="text-[#16c653]" />
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Batting</span>
               </div>
-              <p className={`text-sm font-semibold ${batting ? 'text-white' : 'text-slate-600'}`}>
+              <p className={`text-sm font-extrabold ${batting ? 'text-slate-900' : 'text-slate-400'}`}>
                 {batting || 'Not set'}
               </p>
-              {player.battingStyle && <p className="text-[11px] text-slate-500 mt-0.5">{player.battingStyle}</p>}
+              {player.battingStyle && <p className="text-[11px] text-slate-500 font-semibold mt-0.5">{player.battingStyle}</p>}
             </div>
 
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+            <div className="bg-[#eff3f9] rounded-2xl p-3.5">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <CircleDot size={12} className="text-indigo-400" />
+                <CircleDot size={12} className="text-[#0066ff]" />
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Bowling</span>
               </div>
-              <p className={`text-sm font-semibold ${bowling ? 'text-white' : 'text-slate-600'}`}>
+              <p className={`text-sm font-extrabold ${bowling ? 'text-slate-900' : 'text-slate-400'}`}>
                 {bowling || "Doesn't bowl"}
               </p>
             </div>
           </div>
 
           {/* Meta row */}
-          <div className="flex items-center gap-4 text-xs text-slate-400">
-            {player.phone && <span className="flex items-center gap-1.5"><Phone size={12} className="text-slate-500" />{player.phone}</span>}
+          <div className="flex items-center gap-4 text-xs font-semibold text-slate-500">
+            {player.phone && <span className="flex items-center gap-1.5"><Phone size={12} className="text-[#ff5e14]" />{player.phone}</span>}
             {player.joiningDate && (
               <span className="flex items-center gap-1.5">
-                <Calendar size={12} className="text-slate-500" />
+                <Calendar size={12} className="text-[#0066ff]" />
                 Joined {new Date(player.joiningDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
               </span>
             )}
@@ -135,11 +137,11 @@ export default function PlayerCard({
 
           {/* Fees — admin only */}
           {showFees && player.payment && (
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-4">
+            <div className="bg-[#eff3f9] rounded-2xl p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <IndianRupee size={14} className="text-slate-400" />
-                  <span className="text-sm font-semibold text-white">This month</span>
+                  <IndianRupee size={14} className="text-slate-500" />
+                  <span className="text-sm font-bold text-slate-800">This month</span>
                 </div>
                 {isPaid
                   ? <span className="badge-paid"><CheckCircle2 size={11} /> Paid</span>
@@ -149,13 +151,13 @@ export default function PlayerCard({
               </div>
               <div className="flex items-end justify-between mt-3">
                 <div>
-                  <p className="text-[11px] text-slate-500">{isPaid ? 'Paid amount' : 'Amount due'}</p>
-                  <p className={`text-2xl font-black ${isPaid ? 'text-green-400' : isLate ? 'text-red-400' : 'text-yellow-400'}`}>
+                  <p className="text-[11px] font-semibold text-slate-500">{isPaid ? 'Paid amount' : 'Amount due'}</p>
+                  <p className={`text-2xl font-black ${isPaid ? 'text-emerald-600' : isLate ? 'text-red-600' : 'text-amber-600'}`}>
                     ₹{player.payment.total}
                   </p>
                 </div>
                 {player.payment.fine > 0 && (
-                  <p className="text-xs text-red-400 mb-1">incl. ₹{player.payment.fine} fine</p>
+                  <p className="text-xs font-bold text-red-600 mb-1">incl. ₹{player.payment.fine} fine</p>
                 )}
               </div>
             </div>
@@ -177,7 +179,7 @@ export default function PlayerCard({
 
           {canEdit && !hasProfile && (
             <p className="text-center text-[11px] text-slate-500">
-              This player has no speciality set yet — tap <span className="text-green-400 font-semibold">Edit profile</span> to add it.
+              This player has no speciality set yet — tap <span className="text-[#ff5e14] font-bold">Edit profile</span> to add it.
             </p>
           )}
         </div>

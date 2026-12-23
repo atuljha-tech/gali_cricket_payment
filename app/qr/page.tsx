@@ -21,64 +21,67 @@ export default function QRPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pitch-bg">
-      <header className="bg-slate-900/95 border-b border-slate-700/50 backdrop-blur-xl sticky top-0 z-10">
+    <div className="min-h-screen bg-[#f4f7fc] text-slate-900 pitch-bg">
+      <header className="bg-white/90 border-b border-slate-200/70 backdrop-blur-xl sticky top-0 z-10 shadow-sm">
         <div className="max-w-lg mx-auto px-4 py-3.5 flex items-center gap-3">
-          <Link href="/" className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-700/60 text-slate-400 hover:text-white transition-colors">
+          <Link href="/" className="w-9 h-9 flex items-center justify-center rounded-full bg-[#eef2f8] text-slate-700 hover:text-slate-900 transition-colors">
             <ArrowLeft size={16} />
           </Link>
           <div className="flex items-center gap-2">
-            <QrCode size={16} className="text-green-400" />
-            <span className="font-bold text-sm text-white">Pay via QR Code</span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <QrCode size={16} />
+            </div>
+            <span className="font-black text-sm text-slate-900">Pay via QR Code</span>
           </div>
         </div>
       </header>
 
       <div className="max-w-lg mx-auto px-4 py-8 space-y-5">
         {loading ? (
-          <div className="card p-8 flex justify-center animate-pulse">
-            <div className="w-52 h-52 bg-slate-700 rounded-xl" />
+          <div className="card p-8 flex justify-center">
+            <div className="w-52 h-52 skeleton rounded-3xl" />
           </div>
         ) : (
           <>
-            {/* QR Card */}
-            <div className="relative overflow-hidden rounded-2xl">
-              <div className="absolute inset-0 bg-gradient-to-br from-green-900 to-slate-900" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,197,94,0.15),transparent_70%)]" />
-              <div className="relative z-10 p-6 flex flex-col items-center gap-5">
+            {/* Neo-Bubble Green QR Card */}
+            <div className="relative overflow-hidden rounded-[30px] bubble-green p-7 flex flex-col items-center gap-5">
+              <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/25" />
+              <div className="absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-white/20" />
+
+              <div className="relative z-10 flex flex-col items-center gap-5 w-full">
                 {settings?.qrImage ? (
-                  <div className="p-3 bg-white rounded-2xl shadow-2xl shadow-black/50">
+                  <div className="p-3.5 bg-white rounded-3xl shadow-xl">
                     <img src={settings.qrImage} alt="Google Pay QR Code" className="w-52 h-52 object-contain" />
                   </div>
                 ) : (
-                  <div className="w-52 h-52 bg-slate-800/80 border-2 border-dashed border-slate-600 rounded-2xl flex flex-col items-center justify-center gap-3">
-                    <QrCode size={48} className="text-slate-600" />
-                    <p className="text-xs text-slate-500 text-center px-4">QR not set yet.<br />Admin can upload from Settings.</p>
+                  <div className="w-52 h-52 bg-white/80 border-2 border-dashed border-emerald-700/30 rounded-3xl flex flex-col items-center justify-center gap-3">
+                    <QrCode size={48} className="text-emerald-700/50" />
+                    <p className="text-xs text-emerald-950/70 font-semibold text-center px-4">QR not set yet.<br />Admin can upload from Settings.</p>
                   </div>
                 )}
 
                 <div className="text-center">
-                  <p className="text-4xl font-black text-white">₹{settings?.monthlyFee ?? 30}</p>
-                  <p className="text-xs text-green-400 font-semibold uppercase tracking-widest mt-1">Monthly Cricket Fee</p>
+                  <p className="text-4xl font-black text-emerald-950">₹{settings?.monthlyFee ?? 30}</p>
+                  <p className="text-xs text-emerald-950/80 font-extrabold uppercase tracking-widest mt-1">Monthly Cricket Fee</p>
                 </div>
 
                 {settings?.upiId && (
                   <button
                     onClick={copyUpi}
-                    className="flex items-center gap-3 bg-slate-800/80 border border-slate-600/50 hover:border-green-600/50 px-4 py-2.5 rounded-xl w-full max-w-xs transition-all"
+                    className="flex items-center gap-3 bg-white hover:bg-emerald-50 px-4 py-3 rounded-full w-full max-w-xs transition-all shadow-md"
                   >
-                    <p className="flex-1 text-sm text-slate-300 font-mono truncate text-left">{settings.upiId}</p>
+                    <p className="flex-1 text-sm text-slate-900 font-mono font-bold truncate text-left">{settings.upiId}</p>
                     {copied
-                      ? <Check size={15} className="text-green-400 flex-shrink-0" />
-                      : <Copy size={15} className="text-slate-500 flex-shrink-0" />}
+                      ? <Check size={16} className="text-emerald-600 flex-shrink-0" />
+                      : <Copy size={16} className="text-slate-500 flex-shrink-0" />}
                   </button>
                 )}
               </div>
             </div>
 
             {/* How to pay */}
-            <div className="card p-5 space-y-4">
-              <h2 className="text-sm font-bold text-white">How to Pay</h2>
+            <div className="card p-6 space-y-4">
+              <h2 className="text-base font-black text-slate-900">How to Pay</h2>
               <ol className="space-y-3">
                 {[
                   'Open Google Pay, PhonePe, or any UPI app',
@@ -88,8 +91,8 @@ export default function QRPage() {
                   'Tell the admin — they will mark you as Paid',
                 ].map((step, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0 mt-0.5">{i + 1}</span>
-                    <p className="text-sm text-slate-300">{step}</p>
+                    <span className="w-6 h-6 bg-[#ff5e14] rounded-full flex items-center justify-center text-xs font-black text-white flex-shrink-0 mt-0.5 shadow-sm">{i + 1}</span>
+                    <p className="text-sm font-semibold text-slate-700">{step}</p>
                   </li>
                 ))}
               </ol>
@@ -97,11 +100,11 @@ export default function QRPage() {
 
             {/* Fine warning */}
             {(settings?.dailyFine ?? 0) > 0 && (
-              <div className="flex items-start gap-3 bg-yellow-500/8 border border-yellow-500/20 rounded-xl px-4 py-3.5">
-                <Shield size={16} className="text-yellow-400 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 bubble-yellow rounded-[24px] px-5 py-4">
+                <Shield size={18} className="text-slate-950 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold text-yellow-300">Late Payment Fine</p>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs font-black text-slate-950">Late Payment Fine</p>
+                  <p className="text-xs text-slate-900/80 font-semibold mt-0.5">
                     A fine of ₹{settings?.dailyFine}/day applies after the {settings?.dueDate}th of each month.
                   </p>
                 </div>
@@ -109,7 +112,7 @@ export default function QRPage() {
             )}
 
             <Link href="/"
-              className="flex items-center justify-center gap-2 py-3 border border-slate-600/50 hover:border-slate-500 rounded-xl text-sm text-slate-400 hover:text-white transition-all">
+              className="flex items-center justify-center gap-2 py-3.5 btn-ghost text-sm w-full">
               <ArrowLeft size={14} /> Back to Player List
             </Link>
           </>

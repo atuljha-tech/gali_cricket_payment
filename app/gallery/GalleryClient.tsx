@@ -16,13 +16,6 @@ interface Photo {
   uploaderName?: string
 }
 
-interface InitialData {
-  photos: Photo[]
-  total: number
-  pages: number
-}
-
-// ── Lightbox ──────────────────────────────────────────────────────────────────
 function Lightbox({
   photos, index, onClose, onNav, isAdmin, onDelete,
 }: {
@@ -41,10 +34,8 @@ function Lightbox({
   const [imgSrc,     setImgSrc]     = useState(photo.thumbnailUrl || photo.url)
   const touchStartX = useRef(0)
 
-  // Appear animation
   useEffect(() => { setIsVisible(true) }, [])
 
-  // Swap to full image when ready
   useEffect(() => {
     setImgSrc(photo.thumbnailUrl || photo.url)
     if (photo.url) {
@@ -54,7 +45,6 @@ function Lightbox({
     }
   }, [photo._id, photo.url, photo.thumbnailUrl])
 
-  // Keyboard — defined with useCallback so the effect dep is stable
   const handleClose = useCallback(() => {
     setIsVisible(false)
     setTimeout(onClose, 200)
@@ -81,7 +71,7 @@ function Lightbox({
   return (
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-200 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
-      style={{ backgroundColor: 'rgba(0,0,0,0.96)' }}
+      style={{ backgroundColor: 'rgba(15,23,42,0.92)' }}
       onClick={handleClose}
       onTouchStart={e => { touchStartX.current = e.touches[0].clientX }}
       onTouchEnd={e => {
@@ -90,50 +80,44 @@ function Lightbox({
         if (diff < -50 && hasPrev) onNav(index - 1)
       }}
     >
-      {/* Close */}
       <button onClick={handleClose}
-        className="absolute top-6 right-6 z-20 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-all">
+        className="absolute top-6 right-6 z-20 w-12 h-12 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white transition-all">
         <X size={24} />
       </button>
 
-      {/* Counter */}
-      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-20 text-sm text-white/70 bg-black/50 px-4 py-1.5 rounded-full">
+      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-20 text-sm font-bold text-white bg-black/50 px-4 py-1.5 rounded-full">
         {index + 1} / {photos.length}
       </div>
 
-      {/* Prev */}
       {hasPrev && (
         <button onClick={e => { e.stopPropagation(); onNav(index - 1) }}
-          className="absolute left-4 md:left-8 z-20 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/25 text-white transition-all active:scale-95">
+          className="absolute left-4 md:left-8 z-20 w-12 h-12 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/30 text-white transition-all active:scale-95">
           <ChevronLeft size={28} />
         </button>
       )}
 
-      {/* Image */}
       <div className={`transition-transform duration-200 ${isVisible ? 'scale-100' : 'scale-95'}`}>
         <img src={imgSrc} alt={photo.uploaderName || 'GOC memory'}
-          className="max-w-[92vw] max-h-[80vh] object-contain rounded-xl shadow-2xl select-none"
+          className="max-w-[92vw] max-h-[80vh] object-contain rounded-3xl shadow-2xl select-none"
           onClick={e => e.stopPropagation()} draggable={false} />
       </div>
 
-      {/* Next */}
       {hasNext && (
         <button onClick={e => { e.stopPropagation(); onNav(index + 1) }}
-          className="absolute right-4 md:right-8 z-20 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/25 text-white transition-all active:scale-95">
+          className="absolute right-4 md:right-8 z-20 w-12 h-12 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/30 text-white transition-all active:scale-95">
           <ChevronRight size={28} />
         </button>
       )}
 
-      {/* Caption + delete */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-3 flex-wrap justify-center">
         {photo.uploaderName && photo.uploaderName !== 'Anonymous' && (
-          <div className="text-sm text-white/70 bg-black/50 px-4 py-2 rounded-full">
+          <div className="text-sm font-semibold text-white bg-black/55 px-4 py-2 rounded-full">
             📸 {photo.uploaderName} · {new Date(photo.uploadedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
           </div>
         )}
         {isAdmin && (
           <button onClick={e => { e.stopPropagation(); handleDelete() }} disabled={deleting}
-            className="text-sm text-white bg-red-600 hover:bg-red-500 px-5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50">
+            className="text-sm font-bold text-white bg-red-600 hover:bg-red-500 px-5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50">
             {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Delete
           </button>
         )}
@@ -142,7 +126,6 @@ function Lightbox({
   )
 }
 
-// ── Upload Modal ──────────────────────────────────────────────────────────────
 function UploadModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
   const [previews,     setPreviews]     = useState<{ file: File; objectUrl: string }[]>([])
   const [uploaderName, setUploaderName] = useState('')
@@ -152,7 +135,6 @@ function UploadModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
   const [dragOver,     setDragOver]     = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  // Helper to convert File to base64 data URL
   const fileToBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result as string)
@@ -187,7 +169,6 @@ function UploadModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
 
     for (let i = 0; i < previews.length; i++) {
       try {
-        // Convert file to base64
         const base64Data = await fileToBase64(previews[i].file)
         const res = await fetch('/api/gallery', {
           method: 'POST',
@@ -218,24 +199,24 @@ function UploadModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
   const progress = previews.length ? Math.round((done / previews.length) * 100) : 0
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-      <div className="w-full max-w-2xl bg-slate-800 border border-slate-700/60 rounded-2xl shadow-2xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50 flex-shrink-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md" onClick={onClose}>
+      <div className="w-full max-w-2xl bg-white border border-slate-200/80 rounded-[28px] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0">
           <div className="flex items-center gap-2">
-            <Camera size={16} className="text-green-400" />
-            <h2 className="font-bold text-white">Add to GOC Memories</h2>
+            <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center">
+              <Camera size={16} className="text-amber-600" />
+            </div>
+            <h2 className="font-black text-slate-900">Add to GOC Memories</h2>
             {previews.length > 0 && (
-              <span className="text-xs bg-green-600/20 text-green-400 border border-green-600/30 px-2 py-0.5 rounded-full">{previews.length} selected</span>
+              <span className="text-xs bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">{previews.length} selected</span>
             )}
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-700/60 transition-all"><X size={16} /></button>
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full bg-[#eef2f8] text-slate-500 hover:text-slate-900 transition-all"><X size={16} /></button>
         </div>
 
         <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">
-          {/* Drop zone */}
           <div
-            className={`border-2 border-dashed rounded-2xl transition-all cursor-pointer p-8 ${dragOver ? 'border-green-500 bg-green-500/10' : 'border-slate-600 hover:border-slate-500 bg-slate-900/50'}`}
+            className={`border-2 border-dashed rounded-3xl transition-all cursor-pointer p-8 ${dragOver ? 'border-[#ff5e14] bg-orange-50' : 'border-slate-300 hover:border-[#ff5e14] bg-[#f8fafd]'}`}
             onDragOver={e => { e.preventDefault(); setDragOver(true) }}
             onDragLeave={() => setDragOver(false)}
             onDrop={e => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files) }}
@@ -243,23 +224,22 @@ function UploadModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
           >
             <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={e => e.target.files && addFiles(e.target.files)} />
             <div className="flex flex-col items-center gap-3 text-center">
-              <div className="w-14 h-14 bg-slate-700/60 rounded-2xl flex items-center justify-center"><Upload size={22} className="text-slate-400" /></div>
+              <div className="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center"><Upload size={22} className="text-[#ff5e14]" /></div>
               <div>
-                <p className="text-sm font-semibold text-slate-300">Drop photos here or click to browse</p>
-                <p className="text-xs text-slate-500 mt-1">JPG · PNG · WEBP · upload as many as you want!</p>
+                <p className="text-sm font-extrabold text-slate-800">Drop photos here or click to browse</p>
+                <p className="text-xs text-slate-500 font-medium mt-1">JPG · PNG · WEBP · upload up to 5 photos per batch!</p>
               </div>
-              {previews.length > 0 && <p className="text-xs text-green-400 font-semibold">Click to add more</p>}
+              {previews.length > 0 && <p className="text-xs text-[#ff5e14] font-bold">Click to add more</p>}
             </div>
           </div>
 
-          {/* Thumbnails */}
           {previews.length > 0 && (
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
               {previews.map((item, idx) => (
-                <div key={idx} className="relative aspect-square rounded-xl overflow-hidden bg-slate-700/40 group">
+                <div key={idx} className="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 group border border-slate-200">
                   <img src={item.objectUrl} alt="" className="w-full h-full object-cover" />
                   <button onClick={() => removePreview(idx)}
-                    className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center rounded-full bg-red-600/90 text-white opacity-0 group-hover:opacity-100 transition-all">
+                    className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center rounded-full bg-red-600 text-white opacity-0 group-hover:opacity-100 transition-all">
                     <X size={11} />
                   </button>
                 </div>
@@ -267,34 +247,31 @@ function UploadModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
             </div>
           )}
 
-          {/* Name */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Your Name (optional)</label>
-            <input className="bg-slate-900/80 border border-slate-600/60 text-slate-100 placeholder-slate-500 rounded-xl px-4 py-3 w-full focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all text-sm"
+            <label className="label">Your Name (optional)</label>
+            <input className="input-field text-sm"
               placeholder="e.g. Rahul Kumar" value={uploaderName} onChange={e => setUploaderName(e.target.value)} />
           </div>
 
-          {/* Progress */}
           {loading && (
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs text-slate-400">
+              <div className="flex justify-between text-xs font-bold text-slate-500">
                 <span>Uploading {done}/{previews.length}…</span>
-                <span className="text-green-400 font-semibold">{progress}%</span>
+                <span className="text-emerald-600">{progress}%</span>
               </div>
-              <div className="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
-                <div className="bg-green-500 h-2.5 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
+              <div className="w-full bg-[#eef2f8] rounded-full h-3 overflow-hidden">
+                <div className="bg-[#16c653] h-3 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
               </div>
             </div>
           )}
 
-          {error && <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{error}</p>}
+          {error && <p className="text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-2xl px-3 py-2">{error}</p>}
         </div>
 
-        {/* Footer */}
-        <div className="flex gap-3 px-6 pb-5 pt-3 border-t border-slate-700/40 flex-shrink-0">
-          <button onClick={onClose} className="flex-1 py-2.5 border border-slate-600/50 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-xl text-sm font-medium transition-all">Cancel</button>
+        <div className="flex gap-3 px-6 pb-5 pt-3 border-t border-slate-100 flex-shrink-0">
+          <button onClick={onClose} className="btn-ghost flex-1 text-sm">Cancel</button>
           <button onClick={handleUpload} disabled={!previews.length || loading}
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-green-600 hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-semibold transition-all shadow-lg shadow-green-900/30">
+            className="btn-primary flex-1 flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
             {loading ? <><Loader2 size={15} className="animate-spin" /> {progress}%</> : <><Upload size={15} /> Upload {previews.length > 0 ? `${previews.length} ` : ''}Photo{previews.length !== 1 ? 's' : ''}</>}
           </button>
         </div>
@@ -303,21 +280,20 @@ function UploadModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
   )
 }
 
-// ── Public header ─────────────────────────────────────────────────────────────
 function PublicGalleryHeader() {
   return (
-    <header className="bg-slate-900/95 border-b border-slate-700/50 backdrop-blur-xl sticky top-0 z-20">
+    <header className="bg-white/90 border-b border-slate-200/70 backdrop-blur-xl sticky top-0 z-20 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 py-3.5 flex items-center gap-3">
-        <Link href="/" className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors">
+        <Link href="/" className="w-9 h-9 flex items-center justify-center rounded-full bg-[#eef2f8] text-slate-700 hover:text-slate-900 transition-colors">
           <ArrowLeft size={16} />
         </Link>
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-gradient-to-br from-yellow-500 to-amber-600 rounded-lg flex items-center justify-center">
-            <Star size={15} className="text-white fill-white" />
+          <div className="w-9 h-9 bg-gradient-to-br from-[#ffd426] to-[#ffb800] rounded-2xl flex items-center justify-center shadow-sm">
+            <Star size={16} className="text-slate-950 fill-slate-950" />
           </div>
           <div>
-            <p className="text-sm font-bold text-white">GOC Memories</p>
-            <p className="text-[10px] text-slate-500">Gali Online Cricket · Gallery</p>
+            <p className="text-sm font-black text-slate-900">GOC Memories</p>
+            <p className="text-[11px] text-slate-500 font-semibold">Gali Online Cricket · Gallery</p>
           </div>
         </div>
       </div>
@@ -325,7 +301,6 @@ function PublicGalleryHeader() {
   )
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
 export default function GalleryClient({ initialData }: { initialData?: { photos: Photo[], total: number, pages: number } }) {
   const [photos,      setPhotos]      = useState<Photo[]>(initialData?.photos || [])
   const [loading,     setLoading]     = useState(!initialData)
@@ -355,7 +330,6 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
     }
   }, [initialData])
 
-  // Admin check + initial load — parallel
   useEffect(() => {
     if (!initialData) fetchPhotos(1)
     fetch('/api/auth/me')
@@ -364,7 +338,6 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
       .catch(() => {})
   }, [fetchPhotos, initialData])
 
-  // Automatic background fetching for remaining pages
   useEffect(() => {
     if (loading || loadingMore) return
     if (page >= pages) return
@@ -398,27 +371,24 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
     <div className="min-h-screen">
 
       {/* Hero */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-950/80 via-slate-900 to-slate-950" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(250,204,21,0.08),transparent_70%)]" />
-        <div className="absolute inset-0 pitch-bg opacity-20" />
-        <div className="relative z-10 px-4 md:px-8 py-12 md:py-16 max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6">
+        <div className="relative overflow-hidden rounded-[32px] bubble-yellow p-7 md:p-10">
+          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/30" />
+          <div className="absolute right-24 -bottom-14 w-36 h-36 rounded-full bg-[#ff5e14]/20" />
+          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-yellow-400 bg-yellow-500/15 border border-yellow-500/25 px-3 py-1 rounded-full">
-                  <Star size={11} className="fill-yellow-400" /> Community Gallery
-                </span>
-              </div>
-              <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">GOC <span className="text-yellow-400">Memories</span></h1>
-              <p className="text-slate-400 mt-2 max-w-md">Captured moments from the pitch. Every match, every celebration.</p>
-              <div className="flex items-center gap-4 mt-4 text-sm text-slate-500">
-                <span className="flex items-center gap-1.5"><Camera size={14} className="text-yellow-400" />{total} photo{total !== 1 ? 's' : ''}</span>
-                <span className="flex items-center gap-1.5"><Trophy size={14} className="text-yellow-400" />Gali Online Cricket</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-950 bg-white px-3.5 py-1 rounded-full mb-3 shadow-sm">
+                <Star size={11} className="fill-[#ffc700] text-[#ffc700]" /> Community Gallery
+              </span>
+              <h1 className="text-4xl md:text-5xl font-black text-slate-950 tracking-tight">GOC Memories</h1>
+              <p className="text-slate-900/80 font-semibold mt-2 max-w-md">Captured moments from the pitch. Every match, every celebration.</p>
+              <div className="flex items-center gap-4 mt-4 text-sm font-bold text-slate-950/80">
+                <span className="flex items-center gap-1.5"><Camera size={14} />{total} photo{total !== 1 ? 's' : ''}</span>
+                <span className="flex items-center gap-1.5"><Trophy size={14} />Gali Online Cricket</span>
               </div>
             </div>
             <button onClick={() => setShowUpload(true)}
-              className="flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-slate-900 font-bold rounded-xl shadow-xl shadow-yellow-900/30 transition-all active:scale-95 text-sm self-start md:self-auto">
+              className="flex items-center gap-2.5 px-6 py-3.5 bg-slate-950 hover:bg-slate-900 text-[#ffc700] font-black rounded-full shadow-xl transition-all active:scale-95 text-sm self-start md:self-auto">
               <Camera size={18} /> Add Your Memory
             </button>
           </div>
@@ -429,69 +399,61 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
         {loading && photos.length === 0 ? (
           <div className="space-y-4">
-            {/* Mobile Game Style Progress Bar (Connecting State) */}
-            <div className="mb-6 bg-slate-900/80 border border-yellow-500/30 rounded-2xl p-4 shadow-xl shadow-black/50 backdrop-blur-sm overflow-hidden relative">
-              <div className="flex justify-between items-end mb-2 relative z-10">
-                <span className="text-sm font-bold text-yellow-400 tracking-wide uppercase flex items-center gap-2">
+            <div className="mb-6 card p-4">
+              <div className="flex justify-between items-end mb-2">
+                <span className="text-sm font-black text-[#ff5e14] tracking-wide uppercase flex items-center gap-2">
                   <Loader2 size={14} className="animate-spin" /> Connecting to server...
                 </span>
-                <span className="text-xs font-black text-yellow-500 bg-yellow-950/50 px-2 py-0.5 rounded-md border border-yellow-500/20">
+                <span className="text-xs font-black text-slate-900 bg-[#ffc700] px-2.5 py-0.5 rounded-full">
                   0%
                 </span>
               </div>
-              <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800 relative z-10">
-                <div 
-                  className="h-full bg-gradient-to-r from-yellow-600 via-yellow-400 to-amber-300 transition-all duration-700 ease-out relative shadow-[0_0_10px_rgba(250,204,21,0.5)] w-[5%]"
-                >
-                  <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent)] animate-[shimmer_2s_infinite]" />
-                </div>
+              <div className="w-full h-3 bg-[#eef2f8] rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-[#ff5e14] to-[#ffc700] transition-all duration-700 w-[5%] rounded-full" />
               </div>
             </div>
-            <div className="gallery-grid">{[...Array(12)].map((_, i) => <div key={i} className="aspect-square bg-slate-800/60 rounded-xl animate-pulse border border-slate-700/30" />)}</div>
+            <div className="gallery-grid">{[...Array(12)].map((_, i) => <div key={i} className="aspect-square rounded-3xl skeleton" />)}</div>
           </div>
         ) : photos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-32 text-center">
-            <div className="w-24 h-24 bg-slate-800/60 border-2 border-dashed border-slate-600 rounded-3xl flex items-center justify-center mb-6"><ImageIcon size={36} className="text-slate-500" /></div>
-            <h3 className="text-xl font-bold text-white mb-2">No memories yet</h3>
-            <p className="text-slate-500 text-sm max-w-xs mb-8">Be the first to share a moment from GOC!</p>
-            <button onClick={() => setShowUpload(true)} className="flex items-center gap-2 px-6 py-3 bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold rounded-xl transition-all active:scale-95">
+          <div className="card flex flex-col items-center justify-center py-28 text-center">
+            <div className="w-24 h-24 bg-amber-50 border-2 border-dashed border-amber-200 rounded-3xl flex items-center justify-center mb-6"><ImageIcon size={36} className="text-amber-500" /></div>
+            <h3 className="text-xl font-black text-slate-900 mb-2">No memories yet</h3>
+            <p className="text-slate-500 text-sm font-medium max-w-xs mb-8">Be the first to share a moment from GOC!</p>
+            <button onClick={() => setShowUpload(true)} className="btn-primary flex items-center gap-2">
               <Upload size={17} /> Share First Memory
             </button>
           </div>
         ) : (
           <>
-            {/* Mobile Game Style Progress Bar - Top */}
-            <div className="mb-6 bg-slate-900/80 border border-yellow-500/30 rounded-2xl p-4 shadow-xl shadow-black/50 backdrop-blur-sm overflow-hidden relative">
-              <div className="flex justify-between items-end mb-2 relative z-10">
-                <span className="text-sm font-bold text-yellow-400 tracking-wide uppercase flex items-center gap-2">
-                  {photos.length < total ? <Loader2 size={14} className="animate-spin" /> : <Star size={14} className="fill-yellow-400" />}
+            <div className="mb-6 card p-4">
+              <div className="flex justify-between items-end mb-2">
+                <span className="text-sm font-black text-slate-900 tracking-wide uppercase flex items-center gap-2">
+                  {photos.length < total ? <Loader2 size={14} className="animate-spin text-[#ff5e14]" /> : <Star size={14} className="fill-[#ffc700] text-[#ffc700]" />}
                   {photos.length < total ? 'Loading Memories...' : 'All Photos Loaded'}
                 </span>
-                <span className="text-xs font-black text-yellow-500 bg-yellow-950/50 px-2 py-0.5 rounded-md border border-yellow-500/20">
+                <span className="text-xs font-black text-slate-950 bg-[#ffc700] px-3 py-0.5 rounded-full">
                   {photos.length} / {total}
                 </span>
               </div>
-              <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800 relative z-10">
-                <div 
-                  className="h-full bg-gradient-to-r from-yellow-600 via-yellow-400 to-amber-300 transition-all duration-700 ease-out relative shadow-[0_0_10px_rgba(250,204,21,0.5)]"
+              <div className="w-full h-3 bg-[#eef2f8] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#ff5e14] via-[#ffc700] to-[#16c653] transition-all duration-700 ease-out rounded-full"
                   style={{ width: `${total > 0 ? Math.min(100, Math.round((photos.length / total) * 100)) : 100}%` }}
-                >
-                  <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent)] animate-[shimmer_2s_infinite]" />
-                </div>
+                />
               </div>
             </div>
 
             <div className="gallery-grid">
               {photos.map((photo, idx) => (
                 <div key={photo._id}
-                  className="relative group aspect-square overflow-hidden rounded-xl bg-slate-800/60 border border-slate-700/30 hover:border-slate-500/50 transition-all duration-200 cursor-pointer"
+                  className="relative group aspect-square overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-lg transition-all duration-200 cursor-pointer"
                   onClick={() => setLightboxIdx(idx)}>
                   <img src={photo.thumbnailUrl || photo.url} alt={photo.uploaderName || 'GOC memory'}
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     loading={idx < 12 ? 'eager' : 'lazy'} decoding="async"
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     {...({ fetchpriority: idx < 12 ? 'high' : 'auto' } as any)} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-200 flex flex-col justify-between p-3">
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-200 flex flex-col justify-between p-3">
                     <div className="flex justify-end">
                       {isAdmin && (
                         <button onClick={e => { e.stopPropagation(); deletePhoto(photo._id) }} disabled={deletingId === photo._id}
@@ -502,33 +464,30 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
                     </div>
                     <div>
                       {photo.uploaderName && photo.uploaderName !== 'Anonymous' && (
-                        <p className="text-xs text-white/80 font-medium truncate">{photo.uploaderName}</p>
+                        <p className="text-xs text-white font-bold truncate">{photo.uploaderName}</p>
                       )}
-                      <p className="text-[10px] text-white/50">{new Date(photo.uploadedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
+                      <p className="text-[10px] text-white/80 font-medium">{new Date(photo.uploadedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Mobile Game Style Progress Bar - Bottom */}
-            <div className="mt-6 bg-slate-900/80 border border-yellow-500/30 rounded-2xl p-4 shadow-xl shadow-black/50 backdrop-blur-sm overflow-hidden relative">
-              <div className="flex justify-between items-end mb-2 relative z-10">
-                <span className="text-sm font-bold text-yellow-400 tracking-wide uppercase flex items-center gap-2">
-                  {photos.length < total ? <Loader2 size={14} className="animate-spin" /> : <Star size={14} className="fill-yellow-400" />}
+            <div className="mt-6 card p-4">
+              <div className="flex justify-between items-end mb-2">
+                <span className="text-sm font-black text-slate-900 tracking-wide uppercase flex items-center gap-2">
+                  {photos.length < total ? <Loader2 size={14} className="animate-spin text-[#ff5e14]" /> : <Star size={14} className="fill-[#ffc700] text-[#ffc700]" />}
                   {photos.length < total ? 'Loading Memories...' : 'All Photos Loaded'}
                 </span>
-                <span className="text-xs font-black text-yellow-500 bg-yellow-950/50 px-2 py-0.5 rounded-md border border-yellow-500/20">
+                <span className="text-xs font-black text-slate-950 bg-[#ffc700] px-3 py-0.5 rounded-full">
                   {photos.length} / {total}
                 </span>
               </div>
-              <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800 relative z-10">
-                <div 
-                  className="h-full bg-gradient-to-r from-yellow-600 via-yellow-400 to-amber-300 transition-all duration-700 ease-out relative shadow-[0_0_10px_rgba(250,204,21,0.5)]"
+              <div className="w-full h-3 bg-[#eef2f8] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#ff5e14] via-[#ffc700] to-[#16c653] transition-all duration-700 ease-out rounded-full"
                   style={{ width: `${total > 0 ? Math.min(100, Math.round((photos.length / total) * 100)) : 100}%` }}
-                >
-                  <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent)] animate-[shimmer_2s_infinite]" />
-                </div>
+                />
               </div>
             </div>
           </>
@@ -541,7 +500,7 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
     <>
       {isAdmin
         ? <AdminLayout adminName={adminName} adminEmail={adminEmail}>{Content}</AdminLayout>
-        : <div className="min-h-screen bg-slate-950 pitch-bg text-slate-100"><PublicGalleryHeader />{Content}</div>
+        : <div className="min-h-screen bg-[#f4f7fc] pitch-bg text-slate-900"><PublicGalleryHeader />{Content}</div>
       }
       {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSuccess={() => fetchPhotos(1)} />}
       {lightboxIdx !== null && (

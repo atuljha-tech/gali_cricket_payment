@@ -4,8 +4,8 @@
   "description": "Track monthly cricket fees, manage player payments, and share match memories.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#0f172a",
+  "background_color": "#f4f7fc",
+  "theme_color": "#ff5e14",
   "icons": [
     {
       "src": "/goc-logo.png",

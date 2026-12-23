@@ -48,25 +48,31 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'GOC Club',
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0f172a',
+  themeColor: '#f4f7fc',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         {/* Favicon — GOC logo */}
         <link rel="icon" href="/goc-logo.png" type="image/png" />
         <link rel="apple-touch-icon" href="/goc-logo.png" />
         <link rel="shortcut icon" href="/goc-logo.png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
       </head>
-      <body className="min-h-screen bg-[#0a0a0a] text-slate-100 antialiased">
+      <body className="min-h-screen bg-[#f4f7fc] text-slate-900 antialiased">
         {children}
       </body>
     </html>

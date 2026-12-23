@@ -59,76 +59,72 @@ export default function HistoryClient({ adminName, adminEmail }: { adminName: st
       <div className="space-y-5">
         <div>
           <h1 className="section-title">Payment History</h1>
-          <p className="text-sm text-slate-400 mt-0.5">{total} records found</p>
+          <p className="text-sm text-slate-500 font-semibold mt-0.5">{total} records found</p>
         </div>
 
-        {/* Filters */}
         <div className="card p-4">
           <div className="flex flex-wrap items-center gap-3">
-            <select className="bg-slate-900/80 border border-slate-600/60 text-slate-100 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-green-500"
+            <select className="input-field w-auto py-2.5 text-sm"
               value={month} onChange={e => { setMonth(Number(e.target.value)); setPage(1) }}>
               {MONTH_NAMES.slice(1).map((m, i) => <option key={i + 1} value={i + 1}>{m}</option>)}
             </select>
-            <select className="bg-slate-900/80 border border-slate-600/60 text-slate-100 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-green-500"
+            <select className="input-field w-auto py-2.5 text-sm"
               value={year} onChange={e => { setYear(Number(e.target.value)); setPage(1) }}>
               {[2025, 2026, 2027, 2028].map(y => <option key={y} value={y}>{y}</option>)}
             </select>
-            <div className="ml-auto flex items-center gap-3">
-              <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 px-4 py-2 rounded-xl">
-                <IndianRupee size={14} className="text-green-400" />
-                <span className="text-sm font-bold text-green-400">₹{collected}</span>
-                <span className="text-xs text-slate-500">collected</span>
+            <div className="ml-auto flex items-center gap-2.5 flex-wrap">
+              <div className="flex items-center gap-2 bg-emerald-100 px-4 py-2 rounded-full">
+                <IndianRupee size={14} className="text-emerald-700" />
+                <span className="text-sm font-black text-emerald-700">₹{collected}</span>
+                <span className="text-xs font-bold text-emerald-600">collected</span>
               </div>
-              <div className="flex items-center gap-2 bg-slate-700/40 px-3 py-2 rounded-xl">
-                <TrendingUp size={13} className="text-slate-400" />
-                <span className="text-sm font-semibold text-white">{paidCount}</span>
-                <span className="text-xs text-slate-500">paid</span>
+              <div className="flex items-center gap-2 bg-blue-100 px-3.5 py-2 rounded-full">
+                <TrendingUp size={13} className="text-[#0066ff]" />
+                <span className="text-sm font-black text-[#0066ff]">{paidCount}</span>
+                <span className="text-xs font-bold text-blue-600">paid</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Table */}
         <div className="card overflow-hidden">
           {loading ? (
-            <div className="divide-y divide-slate-700/30">
+            <div className="divide-y divide-slate-100">
               {[...Array(8)].map((_, i) => (
-                <div key={i} className="px-5 py-4 flex items-center gap-3 animate-pulse">
-                  <div className="w-8 h-8 bg-slate-700 rounded-xl flex-shrink-0" />
+                <div key={i} className="px-5 py-4 flex items-center gap-3">
+                  <div className="w-8 h-8 skeleton rounded-2xl flex-shrink-0" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3 bg-slate-700 rounded w-1/3" />
-                    <div className="h-2.5 bg-slate-700/60 rounded w-1/4" />
+                    <div className="h-3 skeleton rounded-full w-1/3" />
+                    <div className="h-2.5 skeleton rounded-full w-1/4" />
                   </div>
-                  <div className="h-6 bg-slate-700 rounded-full w-16" />
+                  <div className="h-6 skeleton rounded-full w-16" />
                 </div>
               ))}
             </div>
           ) : payments.length === 0 ? (
             <div className="py-16 text-center">
-              <Clock size={32} className="text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-400 font-medium">No records for {MONTH_NAMES[month]} {year}</p>
+              <Clock size={32} className="text-slate-300 mx-auto mb-3" />
+              <p className="text-slate-500 font-bold">No records for {MONTH_NAMES[month]} {year}</p>
             </div>
           ) : (
             <>
-              {/* Desktop header — no fine column */}
-              <div className="hidden md:grid md:grid-cols-[2fr_140px_90px_120px_130px_80px] gap-4 px-5 py-3 border-b border-slate-700/40 bg-slate-800/40">
+              <div className="hidden md:grid md:grid-cols-[2fr_140px_90px_120px_130px_80px] gap-4 px-5 py-3 border-b border-slate-100 bg-[#f8fafd]">
                 {['Player', 'Period', 'Amount', 'Status', 'Marked By', ''].map(h => (
-                  <span key={h} className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">{h}</span>
+                  <span key={h} className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">{h}</span>
                 ))}
               </div>
 
-              <div className="divide-y divide-slate-700/30">
+              <div className="divide-y divide-slate-100">
                 {payments.map(p => (
-                  <div key={p._id} className="group hover:bg-slate-700/20 transition-colors">
-                    {/* Mobile */}
+                  <div key={p._id} className="group hover:bg-orange-50/35 transition-colors">
                     <div className="md:hidden px-4 py-4 space-y-2">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-semibold text-white">{p.playerId?.name || '—'}</p>
-                          <p className="text-xs text-slate-500">{p.playerId?.phone} · {MONTH_NAMES[p.month]} {p.year}</p>
+                          <p className="text-sm font-extrabold text-slate-900">{p.playerId?.name || '—'}</p>
+                          <p className="text-xs text-slate-500 font-medium">{p.playerId?.phone} · {MONTH_NAMES[p.month]} {p.year}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-base font-bold text-white">₹{p.paidAmount ?? p.total}</p>
+                          <p className="text-base font-black text-slate-900">₹{p.paidAmount ?? p.total}</p>
                           {p.status === 'paid'
                             ? <span className="badge-paid"><CheckCircle2 size={10} />Paid</span>
                             : <span className="badge-pending"><Clock size={10} />{p.status === 'partial' ? 'Partial' : 'Pending'}</span>}
@@ -137,39 +133,38 @@ export default function HistoryClient({ adminName, adminEmail }: { adminName: st
                       <div className="flex items-center justify-between">
                         {p.receiptNo ? (
                           <div className="flex items-center gap-3">
-                            <p className="text-xs text-slate-500 font-mono">{p.receiptNo}</p>
-                            <Link href={`/receipt/${p._id}`} className="text-xs text-green-400 hover:text-green-300">Receipt →</Link>
+                            <p className="text-xs text-slate-400 font-mono">{p.receiptNo}</p>
+                            <Link href={`/receipt/${p._id}`} className="text-xs font-bold text-emerald-600 hover:underline">Receipt →</Link>
                           </div>
                         ) : <span />}
                         <button onClick={() => setConfirmId(p._id)}
-                          className="flex items-center gap-1 text-xs px-2.5 py-1.5 border border-slate-600/60 text-slate-500 hover:border-red-500/60 hover:text-red-400 rounded-lg">
+                          className="flex items-center gap-1 text-xs px-3 py-1.5 bg-[#eef2f8] text-slate-600 hover:bg-red-50 hover:text-red-600 rounded-full font-bold">
                           <Trash2 size={11} /> Delete
                         </button>
                       </div>
                     </div>
 
-                    {/* Desktop */}
                     <div className="hidden md:grid md:grid-cols-[2fr_140px_90px_120px_130px_80px] gap-4 px-5 py-3.5 items-center">
                       <div>
-                        <p className="text-sm font-semibold text-white">{p.playerId?.name || '—'}</p>
-                        <p className="text-xs text-slate-500">{p.playerId?.phone}</p>
+                        <p className="text-sm font-extrabold text-slate-900">{p.playerId?.name || '—'}</p>
+                        <p className="text-xs text-slate-400 font-medium">{p.playerId?.phone}</p>
                       </div>
-                      <p className="text-sm text-slate-300">{MONTH_NAMES[p.month]} {p.year}</p>
-                      <p className="text-sm font-bold text-white">₹{p.paidAmount ?? p.total}</p>
+                      <p className="text-sm font-semibold text-slate-700">{MONTH_NAMES[p.month]} {p.year}</p>
+                      <p className="text-sm font-black text-slate-900">₹{p.paidAmount ?? p.total}</p>
                       <div>
                         {p.status === 'paid'
                           ? <span className="badge-paid"><CheckCircle2 size={10} />Paid</span>
                           : <span className="badge-pending"><Clock size={10} />{p.status === 'partial' ? 'Partial' : 'Pending'}</span>}
                       </div>
-                      <p className="text-xs text-slate-400">{(p.adminId as any)?.name || '—'}</p>
+                      <p className="text-xs font-semibold text-slate-500">{(p.adminId as any)?.name || '—'}</p>
                       <div className="flex items-center gap-2">
                         {p.receiptNo ? (
-                          <Link href={`/receipt/${p._id}`} className="text-green-400 hover:text-green-300" title={p.receiptNo}>
+                          <Link href={`/receipt/${p._id}`} className="text-emerald-600 hover:text-emerald-700" title={p.receiptNo}>
                             <FileText size={15} />
                           </Link>
                         ) : <span className="w-4" />}
                         <button onClick={() => setConfirmId(p._id)}
-                          className="opacity-0 group-hover:opacity-100 p-1 text-slate-600 hover:text-red-400 rounded">
+                          className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full">
                           <Trash2 size={14} />
                         </button>
                       </div>
@@ -181,40 +176,38 @@ export default function HistoryClient({ adminName, adminEmail }: { adminName: st
           )}
         </div>
 
-        {/* Pagination */}
         {pages > 1 && (
           <div className="flex items-center justify-center gap-3">
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className="px-5 py-2.5 text-sm border border-slate-600/50 rounded-xl disabled:opacity-40 hover:border-slate-500 text-slate-300">Previous</button>
-            <span className="text-sm text-slate-500 bg-slate-800 border border-slate-700 px-4 py-2 rounded-xl">{page} / {pages}</span>
+              className="btn-ghost px-5 py-2.5 text-sm disabled:opacity-40">Previous</button>
+            <span className="text-sm font-bold text-slate-700 bg-white border border-slate-200 px-4 py-2 rounded-full shadow-sm">{page} / {pages}</span>
             <button onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page === pages}
-              className="px-5 py-2.5 text-sm border border-slate-600/50 rounded-xl disabled:opacity-40 hover:border-slate-500 text-slate-300">Next</button>
+              className="btn-ghost px-5 py-2.5 text-sm disabled:opacity-40">Next</button>
           </div>
         )}
       </div>
 
-      {/* Delete confirmation */}
       {confirmId && confirmPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-sm bg-slate-800 border border-slate-700/60 rounded-2xl shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
+          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-[28px] shadow-2xl p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 bg-red-500/15 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Trash2 size={18} className="text-red-400" />
+              <div className="w-10 h-10 bg-red-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+                <Trash2 size={18} className="text-red-600" />
               </div>
               <div>
-                <h3 className="font-bold text-white">Delete Payment Record?</h3>
-                <p className="text-sm text-slate-400 mt-1">
+                <h3 className="font-black text-slate-900">Delete Payment Record?</h3>
+                <p className="text-sm text-slate-500 font-medium mt-1">
                   This will remove the payment for{' '}
-                  <span className="text-white font-semibold">{confirmPayment.playerId?.name}</span>
+                  <span className="text-slate-900 font-bold">{confirmPayment.playerId?.name}</span>
                   {' '}({MONTH_NAMES[confirmPayment.month]} {confirmPayment.year} · ₹{confirmPayment.paidAmount ?? confirmPayment.total}).
                 </p>
               </div>
             </div>
             <div className="flex gap-3">
               <button onClick={() => setConfirmId(null)}
-                className="flex-1 py-2.5 border border-slate-600/50 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-xl text-sm font-medium">Cancel</button>
+                className="btn-ghost flex-1 text-sm">Cancel</button>
               <button onClick={handleDelete} disabled={deleting}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white rounded-xl text-sm font-semibold">
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white rounded-full text-sm font-bold">
                 {deleting ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} Delete
               </button>
             </div>
