@@ -10,11 +10,14 @@ import {
 
 interface Photo {
   _id: string
-  url: string
+  url?: string
   thumbnailUrl: string
   uploadedAt: string
   uploaderName?: string
 }
+
+// Cache full-res URLs in memory so revisiting a photo in the lightbox is instant
+const fullImageCache = new Map<string, string>()
 
 function Lightbox({
   photos, index, onClose, onNav, isAdmin, onDelete,
@@ -31,18 +34,42 @@ function Lightbox({
   const hasNext = index < photos.length - 1
   const [deleting,   setDeleting]   = useState(false)
   const [isVisible,  setIsVisible]  = useState(false)
-  const [imgSrc,     setImgSrc]     = useState(photo.thumbnailUrl || photo.url)
+  const [imgSrc,     setImgSrc]     = useState(photo.url || fullImageCache.get(photo._id) || photo.thumbnailUrl)
+  const [loadingHd,  setLoadingHd]  = useState(false)
   const touchStartX = useRef(0)
 
   useEffect(() => { setIsVisible(true) }, [])
 
   useEffect(() => {
-    setImgSrc(photo.thumbnailUrl || photo.url)
-    if (photo.url) {
-      const img = new window.Image()
-      img.onload = () => setImgSrc(photo.url)
-      img.src = photo.url
+    const cached = photo.url || fullImageCache.get(photo._id)
+    if (cached) {
+      setImgSrc(cached)
+      setLoadingHd(false)
+      return
     }
+
+    setImgSrc(photo.thumbnailUrl)
+    let cancelled = false
+    setLoadingHd(true)
+
+    fetch(`/api/gallery/${photo._id}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (cancelled || !d?.url) return
+        fullImageCache.set(photo._id, d.url)
+        const img = new window.Image()
+        img.onload = () => {
+          if (!cancelled) {
+            setImgSrc(d.url)
+            setLoadingHd(false)
+          }
+        }
+        img.onerror = () => { if (!cancelled) setLoadingHd(false) }
+        img.src = d.url
+      })
+      .catch(() => { if (!cancelled) setLoadingHd(false) })
+
+    return () => { cancelled = true }
   }, [photo._id, photo.url, photo.thumbnailUrl])
 
   const handleClose = useCallback(() => {
@@ -85,8 +112,9 @@ function Lightbox({
         <X size={24} />
       </button>
 
-      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-20 text-sm font-bold text-white bg-black/50 px-4 py-1.5 rounded-full">
-        {index + 1} / {photos.length}
+      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 text-sm font-bold text-white bg-black/50 px-4 py-1.5 rounded-full">
+        <span>{index + 1} / {photos.length}</span>
+        {loadingHd && <Loader2 size={13} className="animate-spin text-[#ffc700]" />}
       </div>
 
       {hasPrev && (
@@ -321,7 +349,12 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
       const res  = await fetch(`/api/gallery?page=${p}`)
       const data = await res.json()
       if (!data.error) {
-        setPhotos(prev => p === 1 ? (data.photos || []) : [...prev, ...(data.photos || [])])
+        setPhotos(prev => {
+          if (p === 1) return data.photos || []
+          const seen = new Set(prev.map(x => x._id))
+          const next = (data.photos || []).filter((x: Photo) => !seen.has(x._id))
+          return [...prev, ...next]
+        })
         setTotal(data.total  || 0)
         setPages(data.pages  || 1)
       }
@@ -343,7 +376,7 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
     if (page >= pages) return
     const timer = window.setTimeout(() => {
       setPage(p => p + 1)
-    }, 500)
+    }, 50)
     return () => window.clearTimeout(timer)
   }, [loading, loadingMore, page, pages])
 
@@ -502,7 +535,7 @@ export default function GalleryClient({ initialData }: { initialData?: { photos:
         ? <AdminLayout adminName={adminName} adminEmail={adminEmail}>{Content}</AdminLayout>
         : <div className="min-h-screen bg-[#f4f7fc] pitch-bg text-slate-900"><PublicGalleryHeader />{Content}</div>
       }
-      {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSuccess={() => fetchPhotos(1)} />}
+      {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSuccess={() => { setPage(1); fetchPhotos(1) }} />}
       {lightboxIdx !== null && (
         <Lightbox photos={photos} index={lightboxIdx}
           onClose={() => setLightboxIdx(null)} onNav={setLightboxIdx}
